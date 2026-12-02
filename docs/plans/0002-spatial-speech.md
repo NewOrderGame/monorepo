@@ -2,6 +2,7 @@
 
 - Status: proposed
 - Date: 2026-12-02
+- Implemented by `packages/common/src/lib/speech.ts`. Not hooked to the tick.
 
 ## Intent
 

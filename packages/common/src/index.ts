@@ -24,3 +24,6 @@ export * from './lib/schemas';
 
 // Training
 export * from './lib/training';
+
+// Speech
+export * from './lib/speech';

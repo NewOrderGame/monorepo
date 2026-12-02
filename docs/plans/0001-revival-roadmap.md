@@ -12,7 +12,7 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 3. **Boot the legacy game locally.** Done 2026-12-03. Result is in `STATE.md` under "Local boot". Core, encounter, and the sign-in screen start on Node 22. With the live Cognito pool, a character reaches the world and can move.
 4. **Playwright smoke.** Done 2026-12-03. `packages/ui/e2e/sign-in.spec.ts` checks the Amplify sign-in shell. Cypress stays.
 5. **Use-based skills.** Done as `packages/common/src/lib/training.ts`. A check compares a skill to an opposition a law computed from the target. The player does not choose a difficulty. Not hooked to the tick yet.
-6. **Spatial speech.** `hear()` from [plan 0002](0002-spatial-speech.md), including skill factors. Tests may pass skill 50. Do not hook it to the tick until step 5 is in the same game state.
+6. **Spatial speech.** Done as `packages/common/src/lib/speech.ts`. `hear()` returns `clear`, `muffled`, or `none`. Not hooked to the tick.
 7. **Outlook.** Named fields and friction from [plan 0003](0003-outlook.md), on the existing `Outlook` type. Leave the tuple in place until the character screen changes in that slice.
 8. **Message log.** Fallout-like log in the client, fed first by local echoes, then by speech events.
 9. **One interior.** A single OSM footprint becomes a hex room with a door. See [plan 0004](0004-interiors-and-rendering.md).

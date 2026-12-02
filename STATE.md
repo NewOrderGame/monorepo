@@ -118,6 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Spatial speech from [plan 0002](docs/plans/0002-spatial-speech.md). Hearing and voice already scale range in `packages/common/src/lib/training.ts`. A sound past the range is not a check. Inside the range, `rangeEdge` is the opposition. The player does not choose a difficulty.
+Outlook axes from [plan 0003](docs/plans/0003-outlook.md): named fields and friction on the existing `Outlook` type. Leave the live tuple in place until the character screen changes in that slice.
 
-Open numbers still waiting on the author: speech bases, outlook poles, skill caps. Do not deploy, do not add a model client, and do not replace CRA in that slice.
+Speech already exists as `hear()` in `packages/common/src/lib/speech.ts` and is not on the tick yet. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy, do not add a model client, and do not replace CRA in that slice.
