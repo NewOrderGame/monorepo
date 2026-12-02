@@ -2,7 +2,7 @@
 
 Living snapshot of New Order Game. Update this file when a slice changes behavior, architecture, or the next step. Decisions live in `docs/adr/`. Open design lives in `docs/plans/`.
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
 ## What the game is
 
@@ -74,8 +74,50 @@ Accepted direction lives in the ADRs. Numbers and library choices stay in `docs/
 - Walk inside a building generated from its OSM footprint. Fallout 2-like chrome around the view.
 - A cheap public demo on `newordergame.com` when the game is worth showing. The stack grows only when a slice needs a tool it does not have.
 
+## Local boot (2026-12-03)
+
+The legacy stack starts on the machine that did this check. The world behind the login does not.
+
+What started:
+
+- Node `22.18.0` via nodenv. `.nvmrc` still says `16.20.2`, and that version is not installed. Node 22 compiled the CRA client and ran core. `CONTRIBUTING.md` still says Node 16 and a global `yarn`. Both are stale.
+- Yarn is not on `PATH`. `corepack yarn@1.22.22` matches `yarn.lock` v1.
+- `yarn install` completes. Peer warnings (Amplify UI wants React 16/17, we have 18) do not stop the install.
+- `yarn workspace @newordergame/common build` emits `packages/common/dist`. Core and the client import that build. The dev script does not build it first.
+- Core listens on port 5010. A Socket.IO polling handshake returns a session id.
+- The encounter process connects to the `/game` namespace. Core logs `Encounter service connected`.
+- The client compiles and serves http://localhost:3000. The page title is "New Order Game". The visible screen is the Amplify sign-in form (Sign In / Create Account) over the cover image.
+
+What did not start:
+
+- The Cognito pool is still in `eu-central-1`. The pool id and the one public app client id are in the gitignored UI env. The default AWS profile has no credentials; profile `devlysh` can read that account. The client id `boottestclient` was a placeholder and Cognito rejects it.
+- The UI refuses to boot when the pool id, client id, or region is empty (`packages/ui/src/index.tsx`). The gitignored env now has the live pool and its app client. Sign-in was not completed in this check. The map, character form, and world tick were not reached.
+- Core creates its Cognito client against `eu-central-1` and calls `getUser` only after a socket presents an access token. That call also needs AWS credentials on this machine. They are not configured.
+
+Env files created for this boot, all gitignored:
+
+| File | Required to boot |
+| --- | --- |
+| `packages/ui/environment/.env.development` | `REACT_APP_NOG_USER_POOL_ID`, `REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID`, `REACT_APP_NOG_USER_POOL_REGION`. `REACT_APP_NOG_CORE_URL=http://localhost:5010`. |
+| `packages/core/environment/.env.development` | `NOG_UI_ORIGIN` (core throws if it is missing), `NOG_PORT=5010`, `NOG_ENCOUNTER_SERVICE_SECRET`. |
+| `packages/encounter/environment/.env.development` | `NOG_CORE_URL=ws://localhost:5010`, the same `NOG_ENCOUNTER_SERVICE_SECRET`. |
+
+Repeat the boot:
+
+```text
+corepack yarn@1.22.22 install
+corepack yarn@1.22.22 workspace @newordergame/common build
+corepack yarn@1.22.22 workspace @newordergame/core dev
+corepack yarn@1.22.22 workspace @newordergame/encounter dev
+corepack yarn@1.22.22 workspace @newordergame/ui dev
+```
+
+Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server middleware deprecations, outdated browserslist.
+
 ## Next step
 
-Confirm the open numbers: speech bases, outlook poles, skill caps. The first code slice after that is a local boot of the legacy game, with the result written back into this file.
+A Playwright smoke that http://localhost:3000 shows the Amplify sign-in shell. That is the screen this boot actually reaches. Cypress stays.
 
-Do not deploy, do not add a model client, and do not replace the UI toolchain in the same slice as the boot.
+The world stays blocked until real Cognito values replace the placeholders and AWS credentials exist for `getUser`. That is a separate slice. Do not deploy, do not add a model client, and do not replace CRA in the smoke slice.
+
+Open numbers still waiting on the author: speech bases, outlook poles, skill caps. They do not block the smoke test.
