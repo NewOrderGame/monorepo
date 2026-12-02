@@ -17,6 +17,23 @@ Both views sit in the same Fallout 2-like frame, drawn as web UI around the view
 
 The frame is CSS. The city is Leaflet. The interior is a canvas. Rules for movement and hearing do not live in either renderer.
 
+## What already existed
+
+The encounter package was the location-site builder. On 2024-03-15 commit `2242358` renamed `location-site-builder` to `encounter` and kept `indoor-hex-map-store`.
+
+Entering a building did this:
+
+- Overpass returned the OSM way.
+- `OverpassUtils.convertWayToAxialHex` rotated the footprint so the longest wall lay on the x axis, projected the nodes into meters, and rounded them to axial coordinates.
+- `IndoorHexMap` built two bool layers from that outline: exterior walls along the edges, and the interior fill.
+- `LocationSitePage` drew the grid with Pixi. A click marked reachable cells and a path (`HexMap.findReachable`, `HexMap.findPath`).
+
+The hex library lived in `@newordergame/common`: `hexagon.ts`, `hex-map.ts`, `indoor-hex-map.ts`, plus about a thousand lines of tests. It was written in August 2023 (`4646636` and the commits around it).
+
+On 2024-12-01 commit `41535f2` (`WIP`) deleted that library, the Pixi page, and the indoor store. About 3200 lines left. The same day `6183526` removed `enter-building` and the npc package. What remained of encounter is look-around: find the footprint and log its id.
+
+The code is still in git at `41535f2^`. A new interior should start by reading that, not by inventing a second hex grid. The character-meeting encounter in core is a different system. It has existed since 2022 and was not the hex map.
+
 ## Why Pixi, and not a full RPG kit
 
 Buildings are generated from silhouettes. A tileset maker assumes a person painted the rooms. We do not have that person, and the maps would not match OSM.
