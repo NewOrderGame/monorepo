@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
+
+| ADR | Status | Title |
+| --- | --- | --- |
+| [0001](0001-legacy-architecture-baseline.md) | accepted | Legacy architecture is the baseline |
+| [0002](0002-incremental-revival.md) | accepted | Revive the game in small slices |
+| [0003](0003-language-and-docs.md) | accepted | Ukrainian with the author, English in the repo |
+| [0004](0004-evolve-the-stack-in-place.md) | proposed | Evolve the stack in place |
+| [0005](0005-god-decides.md) | accepted | God decides, priests observe |
+| [0006](0006-power-grows-by-use.md) | accepted | Power grows by use |
+
+A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.

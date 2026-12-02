@@ -1,0 +1,16 @@
+---
+description: Revival working agreement for New Order Game
+alwaysApply: true
+---
+
+# New Order Game
+
+Read `STATE.md`, then `AGENTS.md`, before changing the game.
+
+- Talk to the author in Ukrainian. Code, tests, commits, ADRs, and plans are English.
+- One slice at a time. End with what changed, how to verify it, and a Conventional Commit message (`docs: subject`). Do not commit unless asked.
+- Accepted ADRs in `docs/adr/` are binding. Proposed ADRs and `docs/plans/` are not.
+- Update `STATE.md` when behavior or architecture changes.
+- Game rules are plain TypeScript with unit tests. Do not put hearing, hostility, or inventory math only inside React or Pixi.
+- Do not deploy, rewrite the stack, or add an LLM call unless the current slice and an accepted ADR allow it.
+- Do not copy the Mapbox token from `packages/ui/src/lib/constants.ts` into other files.
