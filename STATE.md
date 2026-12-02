@@ -118,6 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Outlook axes from [plan 0003](docs/plans/0003-outlook.md): named fields and friction on the existing `Outlook` type. Leave the live tuple in place until the character screen changes in that slice.
+A message log on the world screen, from [plan 0004](docs/plans/0004-interiors-and-rendering.md). Local echoes first. Speech events after the log exists. That is the first slice you can click.
 
-Speech already exists as `hear()` in `packages/common/src/lib/speech.ts` and is not on the tick yet. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy, do not add a model client, and do not replace CRA in that slice.
+Outlook friction lives in `packages/common/src/lib/outlook.ts` and does not yet replace the tuple or `areEnemies`. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy and do not add a model client in the log slice.

@@ -13,7 +13,7 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 4. **Playwright smoke.** Done 2026-12-03. `packages/ui/e2e/sign-in.spec.ts` checks the Amplify sign-in shell. Cypress stays.
 5. **Use-based skills.** Done as `packages/common/src/lib/training.ts`. A check compares a skill to an opposition a law computed from the target. The player does not choose a difficulty. Not hooked to the tick yet.
 6. **Spatial speech.** Done as `packages/common/src/lib/speech.ts`. `hear()` returns `clear`, `muffled`, or `none`. Not hooked to the tick.
-7. **Outlook.** Named fields and friction from [plan 0003](0003-outlook.md), on the existing `Outlook` type. Leave the tuple in place until the character screen changes in that slice.
+7. **Outlook.** Friction and hostility are in `packages/common/src/lib/outlook.ts`. The character screen and `areEnemies` still use the tuple.
 8. **Message log.** Fallout-like log in the client, fed first by local echoes, then by speech events.
 9. **One interior.** A single OSM footprint becomes a hex room with a door. See [plan 0004](0004-interiors-and-rendering.md).
 10. **God.** Snapshot, envelope, journal, then one model call, then the priest page. [plan 0006](0006-god.md). Inventory laws are inside this step, before the call.

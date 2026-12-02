@@ -27,3 +27,6 @@ export * from './lib/training';
 
 // Speech
 export * from './lib/speech';
+
+// Outlook
+export * from './lib/outlook';

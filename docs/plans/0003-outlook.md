@@ -2,6 +2,7 @@
 
 - Status: proposed
 - Date: 2026-12-02
+- Friction and hostility are in `packages/common/src/lib/outlook.ts`. The character screen and `areEnemies` still use the tuple.
 
 ## Same system
 
