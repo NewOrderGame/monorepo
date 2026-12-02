@@ -20,15 +20,25 @@ A skill exists only if some law reads it. The first set is the one hearing and a
 
 ## How a gain happens
 
-You attempt an act with a difficulty from 0 to 100.
+The player chooses an act and a target. They do not choose a difficulty.
 
-- The success chance comes from your skill against that difficulty. A master almost always opens an easy lock. A novice almost never opens a hard one.
-- A gain roll happens because you used the skill, success or failure.
-- The gain chance is high when your skill is below the difficulty, small when the act is trivial for you, and small when the act is far beyond you. You learn from work at the edge of your ability.
-- The act lists the skills and attributes it may raise. Those are the only numbers that move.
-- Melee combat does not raise `marksmanship` or a demolition skill. That case is a required test, because it is the failure this system exists to prevent.
+A law reads the target and computes one number from 0 to 100. For a skill that number is the opposition. For an attribute it is the strain. The training module only compares the character's current value with that number. It does not know what a lock or a sword is.
 
-Attributes move the same way, from the strain the act actually puts on the body or the mind. A long walk can touch `dexterity`. Reading a mechanism can touch `intelligence`. Shooting does not raise `strength` just because a fight happened.
+| Law | Where the number comes from |
+| --- | --- |
+| Melee hit | The defender's `melee`. A rat at 15, a person at 70. |
+| Lock | `rating` stored on the lock. A latch and a vault are different objects. |
+| Marksmanship | Distance and cover, computed by the shot law. A point-blank shot is low. A long shot is high. The formula arrives with combat. |
+| Hearing, voice | `rangeEdge(distance, range)`. 0 against your ear, 100 at the edge of the range the spatial law already gave you. Beyond the range the sound did not arrive, so there is no check and no gain. |
+| Strength | How hard the load is relative to what that strength can already carry. An empty hand is near 0. |
+| Dexterity | How much of the body's speed the act used: a long walk, a rushed shot. |
+| Intelligence | How hard the text or the mechanism is. That hardness is a property of the thing. |
+
+Success is your value against that opposition. A master almost always beats a weak target. A novice almost never beats a strong one.
+
+A gain roll happens because the skill or attribute was used, on a success or a failure. The chance peaks when the opposition is about equal to the current value: the act can go either way. A trivial target barely teaches. A hopeless one barely teaches. That is what stops a high `melee` from growing by killing rats, and what stops a whisper in someone's ear from training a master.
+
+A check names one skill or one attribute. A melee law may call `melee` and then `dexterity`. It does not call `demolition`. Killing something does not raise explosives, because no explosives law ran.
 
 ## Caps and the start
 
@@ -70,11 +80,12 @@ The same pattern later replaces the flat `sightRange` and the creation `speed` o
 
 ## Tests for the first module
 
-- Using `melee` at a difficulty near the current skill can raise `melee`. It leaves `marksmanship` unchanged.
-- An easy act (difficulty 10, skill 90) has a lower gain chance than an act at the skill's edge.
-- An act far above the skill (difficulty 95, skill 10) can succeed only rarely and gains slowly.
-- At attribute sum 200, a strength gain lowers an attribute the act did not use.
-- Below the skill-total cap, a hearing gain does not lower `voice`.
+- A `melee` check against a defender of the same skill can raise `melee`. It leaves `marksmanship`, `demolition`, and `strength` unchanged.
+- Opposition 10 against skill 90 has a lower gain chance than opposition 90. Opposition 95 against skill 10 succeeds only rarely and gains slowly.
+- `rangeEdge` is 0 at distance 0, 100 at the range, and no check past the range.
+- At attribute sum 200, a strength strain at that strength lowers an attribute the strain did not use.
+- A trivial strain (0) against strength 80 almost never gains.
+- Below the skill-total cap, a hearing check does not lower `voice`.
 - `hearingRangeFactor(0) === 0.5`, `hearingRangeFactor(50) === 1`, `hearingRangeFactor(100) === 1.5`.
 
 No UI and no model call in that slice.

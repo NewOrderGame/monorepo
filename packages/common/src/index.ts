@@ -21,3 +21,6 @@ export * from './lib/enums';
 
 // Schemas
 export * from './lib/schemas';
+
+// Training
+export * from './lib/training';

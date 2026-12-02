@@ -118,8 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Use-based attributes and skills as a plain TypeScript module with Jest tests, from [plan 0007](docs/plans/0007-use-based-skills.md). No UI and no model call in that slice.
+Spatial speech from [plan 0002](docs/plans/0002-spatial-speech.md). Hearing and voice already scale range in `packages/common/src/lib/training.ts`. A sound past the range is not a check. Inside the range, `rangeEdge` is the opposition. The player does not choose a difficulty.
 
-Open numbers still waiting on the author: speech bases, outlook poles, skill caps. The skill module can land with the numbers already written in the plan, and those numbers can change before it is hooked to the tick.
-
-Do not deploy, do not add a model client, and do not replace CRA in that slice.
+Open numbers still waiting on the author: speech bases, outlook poles, skill caps. Do not deploy, do not add a model client, and do not replace CRA in that slice.
