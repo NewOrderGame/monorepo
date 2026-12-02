@@ -9,8 +9,8 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 
 1. **Docs baseline.** `STATE.md`, `AGENTS.md`, ADRs, plans. Includes the decisions that God decides and that power grows by use.
 2. **Author pass.** Confirm speech bases, outlook poles, and the skill caps in [plan 0007](0007-use-based-skills.md). Edit the plan files so the next session sees the numbers.
-3. **Boot the legacy game locally.** Done 2026-12-03. Result is in `STATE.md` under "Local boot". Core, encounter, and the sign-in screen start on Node 22. The world behind Cognito does not, until a real pool is configured.
-4. **Playwright smoke.** App serves a page. Assert the shell the boot slice actually shows. Cypress stays.
+3. **Boot the legacy game locally.** Done 2026-12-03. Result is in `STATE.md` under "Local boot". Core, encounter, and the sign-in screen start on Node 22. With the live Cognito pool, a character reaches the world and can move.
+4. **Playwright smoke.** Done 2026-12-03. `packages/ui/e2e/sign-in.spec.ts` checks the Amplify sign-in shell. Cypress stays.
 5. **Use-based skills.** Pure module and Jest tests from [plan 0007](0007-use-based-skills.md). No UI. This comes before live speech so hearing has something real to read.
 6. **Spatial speech.** `hear()` from [plan 0002](0002-spatial-speech.md), including skill factors. Tests may pass skill 50. Do not hook it to the tick until step 5 is in the same game state.
 7. **Outlook.** Named fields and friction from [plan 0003](0003-outlook.md), on the existing `Outlook` type. Leave the tuple in place until the character screen changes in that slice.

@@ -86,13 +86,15 @@ What started:
 - `yarn workspace @newordergame/common build` emits `packages/common/dist`. Core and the client import that build. The dev script does not build it first.
 - Core listens on port 5010. A Socket.IO polling handshake returns a session id.
 - The encounter process connects to the `/game` namespace. Core logs `Encounter service connected`.
-- The client compiles and serves http://localhost:3000. The page title is "New Order Game". The visible screen is the Amplify sign-in form (Sign In / Create Account) over the cover image.
+- The client compiles and serves http://localhost:3000. A clean browser sees the Amplify sign-in form over the cover image. The title is "New Order Game".
+- The live Cognito pool is wired through the gitignored UI env. Core reads `AWS_PROFILE=devlysh` from its gitignored env. A signed-in character was redirected to the world page, and core logged movement.
+- Playwright smoke: `packages/ui/e2e/sign-in.spec.ts` passed on 2026-12-03. Cypress stays. Run `corepack yarn@1.22.22 workspace @newordergame/ui e2e` while the client is up. The first time on a machine, run `e2e:install`.
 
 What did not start:
 
-- The Cognito pool is still in `eu-central-1`. The pool id and the one public app client id are in the gitignored UI env. The default AWS profile has no credentials; profile `devlysh` can read that account. The client id `boottestclient` was a placeholder and Cognito rejects it.
-- The UI refuses to boot when the pool id, client id, or region is empty (`packages/ui/src/index.tsx`). The gitignored env now has the live pool and its app client. Sign-in was not completed in this check. The map, character form, and world tick were not reached.
-- Core creates its Cognito client against `eu-central-1` and calls `getUser` only after a socket presents an access token. That call also needs AWS credentials on this machine. They are not configured.
+- The UI throws if the pool id, client id, or region is empty (`packages/ui/src/index.tsx`).
+- The default AWS profile still has no credentials. Profile `devlysh` does.
+- A placeholder client id (`boottestclient`) is rejected by Cognito. The env no longer uses it.
 
 Env files created for this boot, all gitignored:
 
@@ -116,8 +118,8 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-A Playwright smoke that http://localhost:3000 shows the Amplify sign-in shell. That is the screen this boot actually reaches. Cypress stays.
+Use-based attributes and skills as a plain TypeScript module with Jest tests, from [plan 0007](docs/plans/0007-use-based-skills.md). No UI and no model call in that slice.
 
-The world stays blocked until real Cognito values replace the placeholders and AWS credentials exist for `getUser`. That is a separate slice. Do not deploy, do not add a model client, and do not replace CRA in the smoke slice.
+Open numbers still waiting on the author: speech bases, outlook poles, skill caps. The skill module can land with the numbers already written in the plan, and those numbers can change before it is hooked to the tick.
 
-Open numbers still waiting on the author: speech bases, outlook poles, skill caps. They do not block the smoke test.
+Do not deploy, do not add a model client, and do not replace CRA in that slice.
