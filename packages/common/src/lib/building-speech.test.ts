@@ -1,5 +1,9 @@
 import { computeDestinationPoint } from 'geolib';
-import { buildingInSight, hearsInside } from './building-speech';
+import {
+  buildingInSight,
+  hearsInside,
+  pointOnBuilding
+} from './building-speech';
 import { CellElement } from './enums';
 import { RoomSight } from './indoor-hex-map';
 
@@ -52,6 +56,16 @@ describe('hearing inside a building', () => {
     expect(hearsInside(room, { x: 0, y: 0 }, { x: 0, y: 4 }, 'shout')).toBe(
       true
     );
+  });
+
+  it('puts a street shout on the middle of the footprint', () => {
+    expect(
+      pointOnBuilding([
+        { lat: 46, lon: 30 },
+        { lat: 48, lon: 32 }
+      ])
+    ).toEqual({ lat: 47, lng: 31 });
+    expect(pointOnBuilding([])).toBeNull();
   });
 
   it('hears a shout on the street when the building is in sight', () => {

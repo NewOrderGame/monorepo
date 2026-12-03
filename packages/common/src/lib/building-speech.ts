@@ -34,6 +34,16 @@ export const hearsInside = (
   return path.length <= TALK_REACH_HEXES;
 };
 
+// The middle of the footprint. A street shout from inside is drawn here.
+export const pointOnBuilding = (ring: { lat: number; lon: number }[]) => {
+  if (!ring.length) {
+    return null;
+  }
+  const lat = ring.reduce((sum, point) => sum + point.lat, 0) / ring.length;
+  const lng = ring.reduce((sum, point) => sum + point.lon, 0) / ring.length;
+  return { lat, lng };
+};
+
 export const buildingInSight = (
   ring: { lat: number; lon: number }[],
   at: { lat: number; lng: number },

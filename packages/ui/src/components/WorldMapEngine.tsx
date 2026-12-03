@@ -1,4 +1,5 @@
 import {
+  divIcon,
   icon,
   LeafletMouseEvent,
   Map as LeafletMap,
@@ -54,13 +55,15 @@ const useAddConnectionSocketsEventListeners = (
       handleCharactersInSight(connection, map)
     );
 
-    connection.gameSocket.on(NogEvent.SPEECH, handleSpeech);
+    const onSpeech = handleSpeech(map);
+    connection.gameSocket.on(NogEvent.SPEECH, onSpeech);
 
     return () => {
       connection.gameSocket.off(NogEvent.MOVE_CHARACTER_AT_WORLD);
       connection.gameSocket.off(NogEvent.CHARACTERS_IN_SIGHT);
       connection.gameSocket.off(NogEvent.ENCOUNTERS_IN_SIGHT);
-      connection.gameSocket.off(NogEvent.SPEECH, handleSpeech);
+      connection.gameSocket.off(NogEvent.SPEECH, onSpeech);
+      clearBuildingShouts();
     };
   }, [connection, map]);
 };
@@ -97,34 +100,88 @@ const handleCharactersInSight =
 type Spoken = { text: string; mode: SpeechMode; timer: number };
 const spoken = new Map<string, Spoken>();
 
-const handleSpeech = (event: {
-  speakerId: string;
-  mode: SpeechMode;
-  text: string;
-  encounterId?: string;
-}) => {
-  if (event.encounterId) {
-    rememberEncounterLine(event.encounterId, event.text, event.mode);
-  }
-  const previous = spoken.get(event.speakerId);
+const buildingShouts = new Map<string, { pin: Marker; timer: number }>();
+
+const clearBuildingShouts = () => {
+  buildingShouts.forEach((shout) => {
+    window.clearTimeout(shout.timer);
+    shout.pin.remove();
+  });
+  buildingShouts.clear();
+};
+
+const showAboveBuilding = (
+  map: LeafletMap,
+  speakerId: string,
+  coordinates: GeoCoordinates,
+  text: string,
+  mode: SpeechMode
+) => {
+  const previous = buildingShouts.get(speakerId);
   if (previous) {
     window.clearTimeout(previous.timer);
+    previous.pin.remove();
   }
+  const pin = marker(coordinates, {
+    icon: divIcon({ className: 'building-shout', iconSize: [0, 0] }),
+    interactive: false,
+    keyboard: false
+  }).addTo(map);
+  pin
+    .bindTooltip(text, {
+      permanent: true,
+      direction: 'top',
+      className: `speech-overhead speech-${mode}`
+    })
+    .openTooltip();
   const timer = window.setTimeout(() => {
-    spoken.delete(event.speakerId);
+    pin.remove();
+    buildingShouts.delete(speakerId);
+  }, speechHoldMs(text));
+  buildingShouts.set(speakerId, { pin, timer });
+};
+
+const handleSpeech =
+  (map: LeafletMap) =>
+  (event: {
+    speakerId: string;
+    mode: SpeechMode;
+    text: string;
+    encounterId?: string;
+    buildingId?: number;
+    coordinates?: GeoCoordinates;
+  }) => {
+    if (event.buildingId != null && event.coordinates) {
+      showAboveBuilding(
+        map,
+        event.speakerId,
+        event.coordinates,
+        event.text,
+        event.mode
+      );
+    }
+    if (event.encounterId) {
+      rememberEncounterLine(event.encounterId, event.text, event.mode);
+    }
+    const previous = spoken.get(event.speakerId);
+    if (previous) {
+      window.clearTimeout(previous.timer);
+    }
+    const timer = window.setTimeout(() => {
+      spoken.delete(event.speakerId);
+      const found = charactersInSight.find(
+        (character) => character.characterId === event.speakerId
+      );
+      found?.marker.unbindTooltip();
+    }, speechHoldMs(event.text));
+    spoken.set(event.speakerId, { text: event.text, mode: event.mode, timer });
     const found = charactersInSight.find(
       (character) => character.characterId === event.speakerId
     );
-    found?.marker.unbindTooltip();
-  }, speechHoldMs(event.text));
-  spoken.set(event.speakerId, { text: event.text, mode: event.mode, timer });
-  const found = charactersInSight.find(
-    (character) => character.characterId === event.speakerId
-  );
-  if (found) {
-    showLine(found.marker, event.speakerId);
-  }
-};
+    if (found) {
+      showLine(found.marker, event.speakerId);
+    }
+  };
 
 const showLine = (pin: Marker, characterId: string) => {
   const line = spoken.get(characterId);

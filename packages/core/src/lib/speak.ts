@@ -9,6 +9,7 @@ import {
   SpeechMode,
   buildingInSight,
   hearsInside,
+  pointOnBuilding,
   logger
 } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
@@ -181,9 +182,12 @@ export const handleSpeak = (
           ) {
             return;
           }
+          const above =
+            pointOnBuilding(place.ring) ?? character.exit ?? undefined;
           namespace.to(listener.characterId).emit(NogEvent.SPEECH, {
             ...payload('clear'),
-            buildingId: character.buildingId
+            buildingId: character.buildingId,
+            coordinates: above
           });
         });
       }
