@@ -111,9 +111,13 @@ export class Hexagon implements Hexagonal {
   }
 
   static axialDistance(axialA: AxialHex, axialB: AxialHex): number {
-    const dx = axialA.x - axialB.x;
-    const dy = axialB.y - axialA.y;
-    return (abs(dx) + abs(dy) + abs(-dx + dy)) / 2;
+    const a = this.axialToCubic(axialA);
+    const b = this.axialToCubic(axialB);
+    return Math.max(
+      Math.abs(a.x - b.x),
+      Math.abs(a.y - b.y),
+      Math.abs(a.z - b.z)
+    );
   }
 
   static cubicAdd(hexA: CubicHex, hexB: CubicHex): CubicHex {

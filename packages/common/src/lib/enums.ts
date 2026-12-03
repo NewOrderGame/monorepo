@@ -35,6 +35,8 @@ export enum NogEvent {
 
   ENTER_BUILDING = 'enter-building',
   ENTER_BUILDING_COMMIT = 'enter-building-commit',
+  STEP_BUILDING = 'step-building',
+  STEP_BUILDING_COMMIT = 'step-building-commit',
 
   LOOK_AROUND = 'look-around',
   LOOK_AROUND_COMMIT = 'look-around-commit',

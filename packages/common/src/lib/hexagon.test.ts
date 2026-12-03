@@ -239,13 +239,27 @@ describe('Hexagon', () => {
       it('should calculate the distance between two points in axial coordinates', () => {
         const axialA: AxialHex = { x: 0, y: 0 };
         const axialB: AxialHex = { x: 1, y: 2 };
-        expect(Hexagon.axialDistance(axialA, axialB)).toEqual(3);
+        expect(Hexagon.axialDistance(axialA, axialB)).toEqual(2);
       });
 
       it('should calculate the distance between two points with negative axial coordinates', () => {
         const axialA: AxialHex = { x: -1, y: -2 };
         const axialB: AxialHex = { x: 1, y: 2 };
-        expect(Hexagon.axialDistance(axialA, axialB)).toEqual(6);
+        expect(Hexagon.axialDistance(axialA, axialB)).toEqual(4);
+      });
+
+      it('counts each of the six neighbors as one step', () => {
+        const neighbors = [
+          { x: -1, y: -1 },
+          { x: 0, y: -1 },
+          { x: 1, y: 0 },
+          { x: 1, y: 1 },
+          { x: 0, y: 1 },
+          { x: -1, y: 0 }
+        ];
+        neighbors.forEach((neighbor) => {
+          expect(Hexagon.axialDistance({ x: 0, y: 0 }, neighbor)).toEqual(1);
+        });
       });
 
       it('should calculate a distance of 0 for the same axial point', () => {

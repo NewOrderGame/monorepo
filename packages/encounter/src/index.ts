@@ -5,7 +5,8 @@ import { handleLookAround } from './lib/look-around';
 import { handleCreateEncounter } from './lib/create-encounter';
 import {
   handleDescribeBuilding,
-  handleEnterBuilding
+  handleEnterBuilding,
+  handleStepBuilding
 } from './lib/enter-building';
 // import {
 //   handleEnterBuilding,
@@ -44,5 +45,6 @@ game.on(NogEvent.CONNECTED, () => {
 game.on(NogEvent.LOOK_AROUND, handleLookAround(game));
 game.on(NogEvent.ENTER_BUILDING, handleEnterBuilding(game));
 game.on(NogEvent.DESCRIBE_BUILDING, handleDescribeBuilding(game));
+game.on(NogEvent.STEP_BUILDING, handleStepBuilding(game));
 
 game.on(NogEvent.CREATE_ENCOUNTER, handleCreateEncounter(game));

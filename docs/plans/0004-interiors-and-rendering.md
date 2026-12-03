@@ -51,7 +51,7 @@ Phaser, Excalibur, and RPG Maker were considered. They want to be the game. We a
 1. Take the footprint the encounter process already finds.
 2. Rasterize it to hexes. Boundary hexes are walls. One hex is a door. When OSM has an entrance node on that wall, the door is there ([ADR 0011](../adr/0011-door-comes-from-osm.md)). Otherwise the door stays in the middle of the longest wall.
 3. The inside is a single room. Props come from OSM tags when present (`amenity=bank` can place a counter). Missing tags mean an empty room with a floor.
-4. Walking is server-authoritative, same as the street. The client shows the result.
+4. Walking is server-authoritative, same as the street. The client shows the result. Inside, the hexes stay one size and the walker stays centered ([ADR 0013](../adr/0013-the-walker-stays-centered.md)).
 
 Several rooms, stairs, and furniture you can use come after one room is honest.
 

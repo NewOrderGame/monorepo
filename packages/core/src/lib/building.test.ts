@@ -1,5 +1,5 @@
 import { NogPage } from '@newordergame/common';
-import { admitToBuilding, leaveBuilding } from './building';
+import { admitToBuilding, leaveBuilding, takeStep } from './building';
 import { createCharacter } from './character';
 import { createCharacterAtWorld } from './character-at-world';
 import { determinePage } from './determine-page';
@@ -58,5 +58,35 @@ describe('a building presence', () => {
     expect(outside?.cell).toBeNull();
     expect(characterAtWorldStore.get('leaving')).toBeUndefined();
     expect(determinePage(outside!)).toBe(NogPage.WORLD);
+  });
+
+  it('records a step and ignores one that did not start from the current cell', () => {
+    const character = createCharacter({
+      characterId: 'walking',
+      nickname: 'Artemko',
+      stats
+    });
+    admitToBuilding(character, 10, { x: 1, y: 0 }, { lat: 1, lng: 2 });
+
+    const moved = takeStep(
+      characterStore.get('walking')!,
+      { x: 1, y: 0 },
+      {
+        x: 1,
+        y: 1
+      }
+    );
+    const stale = takeStep(
+      characterStore.get('walking')!,
+      { x: 1, y: 0 },
+      {
+        x: 2,
+        y: 1
+      }
+    );
+
+    expect(moved?.cell).toEqual({ x: 1, y: 1 });
+    expect(stale).toBeNull();
+    expect(characterStore.get('walking')?.cell).toEqual({ x: 1, y: 1 });
   });
 });

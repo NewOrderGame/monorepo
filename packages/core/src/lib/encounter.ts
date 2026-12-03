@@ -26,7 +26,11 @@ import {
 } from './store/encounter-socket-store';
 import { nanoid } from 'nanoid';
 import { forgetEncounterSpeech, readEncounterSpeech } from './encounter-log';
-import { handleDescribeBuilding, handleEnterBuildingCommit } from './building';
+import {
+  handleDescribeBuilding,
+  handleEnterBuildingCommit,
+  handleStepBuildingCommit
+} from './building';
 
 export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   const isEncounterService =
@@ -62,6 +66,11 @@ export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   encounterSocket.on(
     NogEvent.DESCRIBE_BUILDING,
     handleDescribeBuilding(encounterSocket.nsp)
+  );
+
+  encounterSocket.on(
+    NogEvent.STEP_BUILDING_COMMIT,
+    handleStepBuildingCommit(encounterSocket.nsp)
   );
 
   // encounterSocket.on(

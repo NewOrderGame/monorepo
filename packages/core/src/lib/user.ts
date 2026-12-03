@@ -17,7 +17,8 @@ import { handleLookAround } from './look-around';
 import {
   handleEnterBuilding,
   handleExitBuilding,
-  handleInitBuildingPage
+  handleInitBuildingPage,
+  handleStepBuilding
 } from './building';
 import { handleSpeak } from './speak';
 
@@ -123,6 +124,8 @@ const addUserEventListeners = (
   socket.on(NogEvent.EXIT_BUILDING, handleExitBuilding(socket));
 
   socket.on(NogEvent.INIT_BUILDING_PAGE, handleInitBuildingPage(socket));
+
+  socket.on(NogEvent.STEP_BUILDING, handleStepBuilding(socket));
 
   socket.on(
     NogEvent.SPEAK,

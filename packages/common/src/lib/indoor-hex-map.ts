@@ -115,6 +115,28 @@ export type RoomSight = {
   cells: RoomCell[];
 };
 
+export const stepInside = (
+  room: RoomSight,
+  from: AxialHex | null,
+  to: AxialHex
+): AxialHex | null => {
+  if (!from) {
+    return null;
+  }
+  const target = room.cells.find((cell) => cell.x === to.x && cell.y === to.y);
+  if (
+    !target ||
+    (target.element !== CellElement.FLOOR &&
+      target.element !== CellElement.GATEWAY)
+  ) {
+    return null;
+  }
+  if (Hexagon.axialDistance(from, to) !== 1) {
+    return null;
+  }
+  return { x: to.x, y: to.y };
+};
+
 export const describeRoom = (
   way: WayOverpassElement,
   entrances: OsmEntrance[] = []

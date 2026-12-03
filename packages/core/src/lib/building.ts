@@ -110,6 +110,74 @@ export const handleEnterBuildingCommit =
     );
   };
 
+export const takeStep = (
+  character: Character,
+  from: AxialHex,
+  to: AxialHex
+) => {
+  if (
+    character.buildingId == null ||
+    !character.cell ||
+    character.cell.x !== from.x ||
+    character.cell.y !== from.y
+  ) {
+    return null;
+  }
+  const moved: Character = { ...character, cell: to };
+  characterStore.set(character.characterId, moved);
+  return moved;
+};
+
+export const handleStepBuilding =
+  (socket: Socket) => (to: { x?: number; y?: number }) => {
+    const characterId = socket.data.characterId;
+    const character = characterId ? characterStore.get(characterId) : undefined;
+    const encounterSocket = getEncounterSocket();
+    if (
+      !character?.buildingId ||
+      !character.cell ||
+      !encounterSocket ||
+      typeof to?.x !== 'number' ||
+      typeof to?.y !== 'number'
+    ) {
+      return;
+    }
+    encounterSocket.emit(NogEvent.STEP_BUILDING, {
+      characterId: character.characterId,
+      buildingId: character.buildingId,
+      from: character.cell,
+      to: { x: to.x, y: to.y }
+    });
+  };
+
+export const handleStepBuildingCommit =
+  (gameNamespace: Namespace) =>
+  (payload: {
+    characterId?: string;
+    buildingId?: number;
+    from?: AxialHex;
+    cell?: AxialHex | null;
+  }) => {
+    if (!payload?.characterId || !payload.from || !payload.cell) {
+      return;
+    }
+    const character = characterStore.get(payload.characterId);
+    if (!character || character.buildingId !== payload.buildingId) {
+      return;
+    }
+    const moved = takeStep(character, payload.from, payload.cell);
+    if (!moved) {
+      return;
+    }
+    gameNamespace
+      .to(payload.characterId)
+      .emit(NogEvent.STEP_BUILDING_COMMIT, { cell: moved.cell });
+    logger.info(
+      { characterId: payload.characterId, cell: moved.cell },
+      'Stepped inside'
+    );
+  };
+
 export const handleExitBuilding = (socket: Socket) => () => {
   const characterId = socket.data.characterId;
   const character = characterId ? characterStore.get(characterId) : undefined;

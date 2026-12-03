@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { CellElement, RoomSight } from '@newordergame/common';
-import { fitRoomScale, RoomView } from './RoomView';
+import { fitRoomScale, followOffset, RoomView } from './RoomView';
 
 const room: RoomSight = {
   buildingId: 1,
@@ -28,6 +28,18 @@ describe('fitRoomScale', () => {
 
     expect(scale).toBeCloseTo(Math.min(availW / 2000, availH / 1500));
     expect(scale).toBeLessThan(1);
+  });
+});
+
+describe('followOffset', () => {
+  it('keeps the walker at the center and the neighbor one step away', () => {
+    const here = followOffset({ x: 4, y: 4 }, { x: 4, y: 4 }, 10, 400, 300);
+    const next = followOffset({ x: 4, y: 5 }, { x: 4, y: 4 }, 10, 400, 300);
+
+    expect(here.left + 22.5 / 2).toBeCloseTo(200);
+    expect(here.top + 18 / 2).toBeCloseTo(150);
+    expect(next.left - here.left).toBeCloseTo(-18);
+    expect(next.top - here.top).toBeCloseTo(9);
   });
 });
 

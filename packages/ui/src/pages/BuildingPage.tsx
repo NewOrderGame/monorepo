@@ -36,7 +36,15 @@ export const BuildingPage = () => {
 
   return (
     <Shell>
-      <RoomView room={inside.room} stand={inside.cell} onLeave={leave} />
+      <RoomView
+        room={inside.room}
+        stand={inside.cell}
+        follow
+        onLeave={leave}
+        onStep={(cell) => {
+          connection.gameSocket.emit(NogEvent.STEP_BUILDING, cell);
+        }}
+      />
     </Shell>
   );
 };
@@ -55,10 +63,17 @@ const useBuilding = (connection: Connection) => {
       setCell(payload.cell);
       setReady(true);
     };
+    const onStep = (payload: { cell: AxialHex | null }) => {
+      if (payload.cell) {
+        setCell(payload.cell);
+      }
+    };
     connection.gameSocket.emit(NogEvent.INIT_BUILDING_PAGE);
     connection.gameSocket.on(NogEvent.INIT_BUILDING_PAGE, onInit);
+    connection.gameSocket.on(NogEvent.STEP_BUILDING_COMMIT, onStep);
     return () => {
       connection.gameSocket.off(NogEvent.INIT_BUILDING_PAGE, onInit);
+      connection.gameSocket.off(NogEvent.STEP_BUILDING_COMMIT, onStep);
     };
   }, [connection]);
 

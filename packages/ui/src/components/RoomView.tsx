@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import {
   CellElement,
@@ -45,10 +45,25 @@ const passable = (element: RoomCell['element']) => {
 };
 
 // Same axial placement the old location site used for its hex sprites.
-const placeHex = (cell: RoomCell, maxY: number) => {
+const placeHex = (cell: { x: number; y: number }, maxY: number) => {
   return {
     left: (maxY - cell.y + cell.x) * HEX,
     top: ((cell.x + cell.y) * HEX) / 2
+  };
+};
+
+export const followOffset = (
+  cell: { x: number; y: number },
+  here: { x: number; y: number },
+  maxY: number,
+  viewWidth: number,
+  viewHeight: number
+) => {
+  const origin = placeHex(here, maxY);
+  const spot = placeHex(cell, maxY);
+  return {
+    left: viewWidth / 2 - HEX_WIDTH / 2 + (spot.left - origin.left),
+    top: viewHeight / 2 - HEX_HEIGHT / 2 + (spot.top - origin.top)
   };
 };
 
@@ -56,20 +71,37 @@ export const RoomView = ({
   room,
   onLeave,
   onEnter,
-  stand
+  onStep,
+  stand,
+  follow = false
 }: {
   room: RoomSight;
   onLeave: () => void;
   onEnter?: () => void;
+  onStep?: (cell: { x: number; y: number }) => void;
   stand?: { x: number; y: number } | null;
+  follow?: boolean;
 }) => {
   const [here, setHere] = useState(stand ?? room.door);
+  const standX = stand?.x;
+  const standY = stand?.y;
+
+  useEffect(() => {
+    if (standX == null || standY == null) {
+      return;
+    }
+    setHere({ x: standX, y: standY });
+  }, [standX, standY]);
 
   const step = (cell: RoomCell) => {
     if (!here || !passable(cell.element)) {
       return;
     }
     if (Hexagon.axialDistance(here, cell) !== 1) {
+      return;
+    }
+    if (onStep) {
+      onStep({ x: cell.x, y: cell.y });
       return;
     }
     setHere({ x: cell.x, y: cell.y });
@@ -85,9 +117,23 @@ export const RoomView = ({
   const boardHeight =
     Math.max(...placed.map((item) => item.top), 0) + HEX_HEIGHT;
   const barRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [view, setView] = useState({ width: 0, height: 0 });
 
   useLayoutEffect(() => {
+    if (follow) {
+      const measure = () => {
+        const rect = boardRef.current?.getBoundingClientRect();
+        if (!rect) {
+          return;
+        }
+        setView({ width: rect.width, height: rect.height });
+      };
+      measure();
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
     const fit = () => {
       setScale(
         fitRoomScale(
@@ -102,10 +148,25 @@ export const RoomView = ({
     fit();
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
-  }, [boardWidth, boardHeight]);
+  }, [boardWidth, boardHeight, follow]);
+
+  const shown = follow
+    ? placed.filter(({ cell }) => {
+        if (!here || view.width === 0) {
+          return false;
+        }
+        const spot = followOffset(cell, here, maxY, view.width, view.height);
+        return (
+          spot.left > -HEX_WIDTH * 2 &&
+          spot.left < view.width + HEX_WIDTH &&
+          spot.top > -HEX_HEIGHT * 2 &&
+          spot.top < view.height + HEX_HEIGHT
+        );
+      })
+    : placed;
 
   return (
-    <Frame>
+    <Frame $follow={follow}>
       <Bar ref={barRef}>
         <Title>Inside</Title>
         <Actions>
@@ -120,27 +181,42 @@ export const RoomView = ({
         </Actions>
       </Bar>
       <Board
-        style={{
-          width: Math.ceil(boardWidth * scale),
-          height: Math.ceil(boardHeight * scale)
-        }}
+        ref={boardRef}
+        $follow={follow}
+        style={
+          follow
+            ? undefined
+            : {
+                width: Math.ceil(boardWidth * scale),
+                height: Math.ceil(boardHeight * scale)
+              }
+        }
       >
         <Grid
-          style={{
-            width: boardWidth,
-            height: boardHeight,
-            transform: `scale(${scale})`
-          }}
+          $follow={follow}
+          style={
+            follow
+              ? undefined
+              : {
+                  width: boardWidth,
+                  height: boardHeight,
+                  transform: `scale(${scale})`
+                }
+          }
         >
-          {placed.map(({ cell, left, top }) => {
+          {shown.map(({ cell, left, top }) => {
             const you = here?.x === cell.x && here?.y === cell.y;
+            const spot =
+              follow && here
+                ? followOffset(cell, here, maxY, view.width, view.height)
+                : { left, top };
             return (
               <Cell
                 key={`${cell.x},${cell.y}`}
                 type="button"
                 $element={cell.element}
                 aria-label={`${cell.element} ${cell.x} ${cell.y}`}
-                style={{ left, top }}
+                style={spot}
                 onClick={() => step(cell)}
               >
                 {you ? <You /> : null}
@@ -153,20 +229,22 @@ export const RoomView = ({
   );
 };
 
-const Frame = styled.section`
+const Frame = styled.section<{ $follow?: boolean }>`
   position: fixed;
   z-index: 1000;
-  left: 50%;
-  top: 4rem;
-  transform: translateX(-50%);
-  max-width: calc(100% - 2rem);
-  max-height: calc(100% - 12rem);
   display: flex;
   flex-direction: column;
   background: #14160f;
   color: #d6d3a3;
-  border: 2px solid #8a8f55;
+  border: ${(props) => (props.$follow ? '0' : '2px solid #8a8f55')};
   font-family: 'Courier New', ui-monospace, monospace;
+  left: ${(props) => (props.$follow ? '0' : '50%')};
+  top: ${(props) => (props.$follow ? '0' : '4rem')};
+  transform: ${(props) => (props.$follow ? 'none' : 'translateX(-50%)')};
+  width: ${(props) => (props.$follow ? '100%' : 'auto')};
+  height: ${(props) => (props.$follow ? '100%' : 'auto')};
+  max-width: ${(props) => (props.$follow ? 'none' : 'calc(100% - 2rem)')};
+  max-height: ${(props) => (props.$follow ? 'none' : 'calc(100% - 12rem)')};
 `;
 
 const Bar = styled.div`
@@ -187,14 +265,17 @@ const Title = styled.h1`
   font-size: 16px;
 `;
 
-const Board = styled.div`
+const Board = styled.div<{ $follow?: boolean }>`
   position: relative;
   overflow: hidden;
-  margin: 8px;
+  margin: ${(props) => (props.$follow ? '0' : '8px')};
+  flex: ${(props) => (props.$follow ? '1' : 'none')};
+  min-height: 0;
 `;
 
-const Grid = styled.div`
-  position: relative;
+const Grid = styled.div<{ $follow?: boolean }>`
+  position: ${(props) => (props.$follow ? 'absolute' : 'relative')};
+  inset: ${(props) => (props.$follow ? '0' : 'auto')};
   transform-origin: top left;
 `;
 
