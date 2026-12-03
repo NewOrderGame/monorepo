@@ -118,6 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Street speech goes through the world: the client asks to speak, `hear()` decides who is in range, and the line is drawn above the speaker until it fades. Building shells are not in that check yet, and hearing skill is still 50. The next slice can put footprints on that path.
+Bots are back as `@newordergame/npc`. One Stranger spawns about 35 m from a player and walks into the existing 10 m encounter. God does not choose the spawn yet. Speech stays in the world tick, not its own service.
 
-Outlook friction does not yet replace the tuple or `areEnemies`. Do not deploy and do not add a model client.
+Street speech still ignores building shells, and hearing skill is still 50. Do not deploy and do not add a model client.

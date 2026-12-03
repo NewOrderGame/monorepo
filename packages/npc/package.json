@@ -1,0 +1,13 @@
+{
+  "name": "@newordergame/npc",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "start": "yarn dev",
+    "dev": "shx cp environment/.env.development .env && nodemon",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint ./src --config ./.eslintrc.js --no-cache"
+  },
+  "license": "ISC"
+}

@@ -24,8 +24,10 @@ import {
   handleCharacterJoinEncounter,
   handleCharactersEncounter
 } from './encounter';
+import { considerBot } from './npc';
 
 const doNextTick = (gameNamespace: Namespace) => {
+  considerBot();
   const charactersAtWorld: CharacterAtWorld[] = characterAtWorldStore.getAll();
   const encounters: Encounter[] = encounterStore.getAll();
 

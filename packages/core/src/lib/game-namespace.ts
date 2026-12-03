@@ -5,6 +5,7 @@ import { Namespace, Socket } from 'socket.io';
 import { handleDisconnect } from './handle-disconnect';
 import { handleUserConnection } from './user';
 import { handleEncounterServiceConnection } from './encounter';
+import { handleNpcServiceConnection } from './npc';
 
 export const initGameNamespace = () => {
   logger.info('Init Game');
@@ -18,6 +19,7 @@ const handleGameConnection =
     logger.info({ socketId: socket.id }, 'Game connected');
 
     handleEncounterServiceConnection(socket);
+    handleNpcServiceConnection(socket);
     await handleUserConnection(socket, gameNamespace);
 
     socket.on(NogEvent.DISCONNECT, () =>

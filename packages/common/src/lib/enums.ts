@@ -39,7 +39,12 @@ export enum NogEvent {
   CREATE_ENCOUNTER_COMMIT = 'create-encounter-commit',
 
   SPEAK = 'speak',
-  SPEECH = 'speech'
+  SPEECH = 'speech',
+
+  INIT_NPC = 'init-npc',
+  DESTROY_NPC = 'destroy-npc',
+  CREATE_NPC = 'create-npc',
+  MOVE_NPC_AT_WORLD = 'move-npc-at-world'
 }
 
 export enum CellActionPermission {

@@ -33,4 +33,5 @@ A dead or unconscious character can only whisper. F5 expands the message window.
 
 - Radio, emotes, out-of-character speech, and the `?` name on a distant shout are later slices.
 - A spoken line is a request. The world runs `hear()` and sends the result to the ears that heard it. On the street that is distance only: building shells are not in the world yet, and hearing skill is still the base value of 50.
+- Speech stays inside the world tick. It is one decision next to movement, not a service of its own. A service appears when something has its own life, the way bots do.
 - The line above a head leaves after a few seconds. A longer line stays longer, up to eight seconds. The log keeps it.

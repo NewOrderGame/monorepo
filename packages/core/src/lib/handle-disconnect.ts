@@ -3,6 +3,7 @@ import characterStore from './store/character-store';
 import { logger } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
 import { setEncounterSocket } from './store/encounter-socket-store';
+import { setNpcSocket } from './store/npc-socket-store';
 
 export const handleDisconnect = async (
   socket: Socket,
@@ -49,5 +50,13 @@ export const handleDisconnect = async (
     logger.warn('Location Site service disconnected', {
       namespaceName: gameNamespace.name
     });
+  }
+
+  const isNpcService =
+    socket.handshake?.auth.npcServiceSecret ===
+    process.env.NOG_NPC_SERVICE_SECRET;
+  if (isNpcService) {
+    setNpcSocket(null);
+    logger.warn('NPC service disconnected');
   }
 };

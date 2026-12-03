@@ -115,6 +115,10 @@ export const handleCharactersEncounter = (
     });
   }
 
+  if (characterA.encounterId || characterB.encounterId) {
+    return;
+  }
+
   if (distance <= ENCOUNTER_DISTANCE && canEncounter) {
     const encounterServiceSocket = getEncounterSocket();
 
@@ -155,6 +159,29 @@ export const handleCharactersEncounter = (
       characterIdA: characterA.characterId,
       characterIdB: characterB.characterId,
       coordinates: centerCoordinates
+    });
+
+    const encounter = createEncounter(
+      [
+        {
+          characterId: characterA.characterId,
+          nickname: characterA.nickname
+        },
+        {
+          characterId: characterB.characterId,
+          nickname: characterB.nickname
+        }
+      ],
+      centerCoordinates
+    );
+    encounterStore.set(encounter.encounterId, encounter);
+    characterStore.set(characterA.characterId, {
+      ...characterA,
+      encounterId: encounter.encounterId
+    });
+    characterStore.set(characterB.characterId, {
+      ...characterB,
+      encounterId: encounter.encounterId
     });
   }
 };
