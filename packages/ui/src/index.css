@@ -21,3 +21,26 @@ a[href="https://leafletjs.com"] {
 .leaflet-marker-icon {
   pointer-events: none;
 }
+
+.leaflet-tooltip.speech-overhead {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #f4f1d8;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 14px;
+  padding: 0;
+}
+
+.leaflet-tooltip.speech-overhead::before {
+  display: none;
+}
+
+.leaflet-tooltip.speech-whisper {
+  opacity: 0.35;
+}
+
+.leaflet-tooltip.speech-shout {
+  color: #e10600;
+  font-weight: 700;
+}

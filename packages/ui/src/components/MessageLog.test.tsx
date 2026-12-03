@@ -1,55 +1,83 @@
 import * as React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MessageLog } from './MessageLog';
+import { HeardLine, MessageLog } from './MessageLog';
+import { speechHoldMs } from '../lib/speech-hold';
 
 const line = () => screen.getByRole('textbox', { name: 'Line' });
 
+const renderLog = (onSpeak = jest.fn()) =>
+  render(<MessageLog lines={[]} overhead={null} onSpeak={onSpeak} />);
+
 describe('MessageLog', () => {
-  it('sends from the three buttons', () => {
-    render(<MessageLog />);
+  it('asks the world to whisper, say, or shout', () => {
+    const onSpeak = jest.fn();
+    renderLog(onSpeak);
 
     userEvent.type(line(), 'quiet');
     userEvent.click(screen.getByRole('button', { name: 'Whisper' }));
-    expect(screen.getByText('You whisper: quiet')).toBeInTheDocument();
-    expect(screen.getByText('quiet')).toHaveStyle({ opacity: '0.35' });
-
     userEvent.type(line(), 'hello');
     userEvent.click(screen.getByRole('button', { name: 'Say' }));
-    expect(screen.getByText('You say: hello')).toBeInTheDocument();
-    expect(screen.getByText('hello')).toHaveStyle({ 'font-weight': '400' });
-
     userEvent.type(line(), 'hey');
     userEvent.click(screen.getByRole('button', { name: 'Shout' }));
+
+    expect(onSpeak).toHaveBeenNthCalledWith(1, 'whisper', 'quiet');
+    expect(onSpeak).toHaveBeenNthCalledWith(2, 'talk', 'hello');
+    expect(onSpeak).toHaveBeenNthCalledWith(3, 'shout', 'hey');
+  });
+
+  it('asks to shout on shift and whisper on alt', () => {
+    const onSpeak = jest.fn();
+    renderLog(onSpeak);
+
+    fireEvent.change(line(), { target: { value: 'hey' } });
+    fireEvent.keyDown(line(), { key: 'Enter', shiftKey: true });
+    fireEvent.change(line(), { target: { value: 'psst' } });
+    fireEvent.keyDown(line(), { key: 'Enter', altKey: true });
+
+    expect(onSpeak).toHaveBeenNthCalledWith(1, 'shout', 'hey');
+    expect(onSpeak).toHaveBeenNthCalledWith(2, 'whisper', 'psst');
+  });
+
+  it('shows a heard line above the speaker, then lets it go', () => {
+    jest.useFakeTimers();
+    const heard: HeardLine = {
+      id: 1,
+      speakerName: 'Me',
+      mode: 'shout',
+      text: 'hey',
+      delivery: 'clear',
+      mine: true
+    };
+    const { rerender } = render(
+      <MessageLog lines={[]} overhead={null} onSpeak={jest.fn()} />
+    );
+    rerender(
+      <MessageLog lines={[heard]} overhead={heard} onSpeak={jest.fn()} />
+    );
+
     expect(screen.getByText('You shout: hey')).toBeInTheDocument();
     expect(screen.getByText('hey')).toHaveStyle({
       color: '#e10600',
       'font-weight': '700'
     });
-  });
 
-  it('says on enter, shouts on shift, and whispers on alt', () => {
-    render(<MessageLog />);
+    act(() => {
+      jest.advanceTimersByTime(speechHoldMs('hey'));
+    });
 
-    fireEvent.change(line(), { target: { value: 'hello' } });
-    fireEvent.submit(line().closest('form') as HTMLFormElement);
-    expect(screen.getByText('You say: hello')).toBeInTheDocument();
-
-    fireEvent.change(line(), { target: { value: 'hey' } });
-    fireEvent.keyDown(line(), { key: 'Enter', shiftKey: true });
+    expect(screen.queryByText('hey')).not.toBeInTheDocument();
     expect(screen.getByText('You shout: hey')).toBeInTheDocument();
-
-    fireEvent.change(line(), { target: { value: 'psst' } });
-    fireEvent.keyDown(line(), { key: 'Enter', altKey: true });
-    expect(screen.getByText('You whisper: psst')).toBeInTheDocument();
+    jest.useRealTimers();
   });
 
-  it('does not log an empty line', () => {
-    render(<MessageLog />);
+  it('does not ask the world to send an empty line', () => {
+    const onSpeak = jest.fn();
+    renderLog(onSpeak);
 
     userEvent.type(line(), '   ');
     userEvent.click(screen.getByRole('button', { name: 'Say' }));
 
-    expect(screen.queryByText(/You say/)).not.toBeInTheDocument();
+    expect(onSpeak).not.toHaveBeenCalled();
   });
 });

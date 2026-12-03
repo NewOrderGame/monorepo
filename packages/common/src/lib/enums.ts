@@ -36,7 +36,10 @@ export enum NogEvent {
   LOOK_AROUND_COMMIT = 'look-around-commit',
 
   CREATE_ENCOUNTER = 'create-encounter',
-  CREATE_ENCOUNTER_COMMIT = 'create-encounter-commit'
+  CREATE_ENCOUNTER_COMMIT = 'create-encounter-commit',
+
+  SPEAK = 'speak',
+  SPEECH = 'speech'
 }
 
 export enum CellActionPermission {

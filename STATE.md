@@ -118,6 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Send a spoken line to other clients and let `hear()` decide who receives it. The world screen already echoes the speaker's own line and does not transmit it.
+Street speech goes through the world: the client asks to speak, `hear()` decides who is in range, and the line is drawn above the speaker until it fades. Building shells are not in that check yet, and hearing skill is still 50. The next slice can put footprints on that path.
 
-Outlook friction does not yet replace the tuple or `areEnemies`. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy and do not add a model client in the speech-event slice.
+Outlook friction does not yet replace the tuple or `areEnemies`. Do not deploy and do not add a model client.

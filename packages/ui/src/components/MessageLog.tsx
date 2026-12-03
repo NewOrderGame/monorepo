@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, KeyboardEvent, useEffect, useState } from 'react';
 import styled from 'styled-components';
 import type { SpeechMode } from '@newordergame/common';
+import { speechHoldMs } from '../lib/speech-hold';
 
-// Local echo only. Another ear is a later slice: the line is not sent.
+// The world decides who hears. This box only asks, then draws the answer.
 
 const MODE_LABEL: Record<SpeechMode, string> = {
   whisper: 'Whisper',
@@ -23,17 +24,27 @@ const SAID: Record<SpeechMode, string> = {
   shout: 'You shout'
 };
 
-type LogLine = {
+export type HeardLine = {
   id: number;
+  speakerName: string;
   mode: SpeechMode;
   text: string;
+  delivery: 'clear' | 'muffled';
+  mine: boolean;
 };
 
-export const MessageLog = () => {
+export const MessageLog = ({
+  lines,
+  overhead,
+  onSpeak
+}: {
+  lines: HeardLine[];
+  overhead: HeardLine | null;
+  onSpeak: (mode: SpeechMode, text: string) => void;
+}) => {
   const [draft, setDraft] = useState('');
-  const [lines, setLines] = useState<LogLine[]>([]);
-  const nextId = useRef(1);
-  const scroll = useRef<HTMLDivElement>(null);
+  const [above, setAbove] = useState<HeardLine | null>(null);
+  const scroll = React.useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const log = scroll.current;
@@ -42,14 +53,24 @@ export const MessageLog = () => {
     }
   }, [lines]);
 
+  useEffect(() => {
+    setAbove(overhead);
+    if (!overhead) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setAbove(null),
+      speechHoldMs(overhead.text)
+    );
+    return () => window.clearTimeout(timer);
+  }, [overhead]);
+
   const send = (mode: SpeechMode) => {
     const text = draft.trim();
     if (!text) {
       return;
     }
-    const id = nextId.current;
-    nextId.current += 1;
-    setLines((current) => [...current, { id, mode, text }].slice(-40));
+    onSpeak(mode, text);
     setDraft('');
   };
 
@@ -71,20 +92,18 @@ export const MessageLog = () => {
     send('talk');
   };
 
-  const spoken = lines[lines.length - 1];
-
   return (
     <>
-      {spoken && (
-        <Overhead $mode={spoken.mode} data-mode={spoken.mode}>
-          {spoken.text}
+      {above && (
+        <Overhead $mode={above.mode} data-mode={above.mode}>
+          {above.text}
         </Overhead>
       )}
       <Panel>
         <Lines ref={scroll} aria-live="polite" aria-label="Log">
           {lines.map((line) => (
             <Line key={line.id} $mode={line.mode}>
-              {SAID[line.mode]}: {line.text}
+              {written(line)}
             </Line>
           ))}
         </Lines>
@@ -121,6 +140,17 @@ export const MessageLog = () => {
       </Panel>
     </>
   );
+};
+
+const written = (line: HeardLine): string => {
+  const muffled = line.delivery === 'muffled' ? ', muffled' : '';
+  if (line.mine) {
+    return `${SAID[line.mode]}: ${line.text}`;
+  }
+  const verb = { whisper: 'whispers', talk: 'says', shout: 'shouts' }[
+    line.mode
+  ];
+  return `${line.speakerName} ${verb}${muffled}: ${line.text}`;
 };
 
 const Overhead = styled.p<{ $mode: SpeechMode }>`

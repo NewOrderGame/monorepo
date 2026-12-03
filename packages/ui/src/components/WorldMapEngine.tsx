@@ -13,9 +13,11 @@ import {
   GeoCoordinates,
   NogEvent,
   CharacterInSight,
-  EncounterInSight
+  EncounterInSight,
+  SpeechMode
 } from '@newordergame/common';
 import logger from '../lib/utils/logger';
+import { speechHoldMs } from '../lib/speech-hold';
 
 export const WorldMapEngine = () => {
   const map = useMap();
@@ -56,10 +58,13 @@ const useAddConnectionSocketsEventListeners = (
       handleCharactersInSight(map)
     );
 
+    connection.gameSocket.on(NogEvent.SPEECH, handleSpeech);
+
     return () => {
       connection.gameSocket.off(NogEvent.MOVE_CHARACTER_AT_WORLD);
       connection.gameSocket.off(NogEvent.CHARACTERS_IN_SIGHT);
       connection.gameSocket.off(NogEvent.ENCOUNTERS_IN_SIGHT);
+      connection.gameSocket.off(NogEvent.SPEECH, handleSpeech);
     };
   }, [connection.gameSocket, map]);
 };
@@ -73,14 +78,58 @@ const handleCharactersInSight =
     });
     charactersInSight = [];
     event.charactersInSight.forEach((character) => {
+      const pin = marker(character.coordinates, {
+        icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon
+      }).addTo(map);
       charactersInSight.push({
         ...character,
-        marker: marker(character.coordinates, {
-          icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon
-        }).addTo(map)
+        marker: pin
       });
+      showLine(pin, character.characterId);
     });
   };
+
+type Spoken = { text: string; mode: SpeechMode; timer: number };
+const spoken = new Map<string, Spoken>();
+
+const handleSpeech = (event: {
+  speakerId: string;
+  mode: SpeechMode;
+  text: string;
+}) => {
+  const previous = spoken.get(event.speakerId);
+  if (previous) {
+    window.clearTimeout(previous.timer);
+  }
+  const timer = window.setTimeout(() => {
+    spoken.delete(event.speakerId);
+    const found = charactersInSight.find(
+      (character) => character.characterId === event.speakerId
+    );
+    found?.marker.unbindTooltip();
+  }, speechHoldMs(event.text));
+  spoken.set(event.speakerId, { text: event.text, mode: event.mode, timer });
+  const found = charactersInSight.find(
+    (character) => character.characterId === event.speakerId
+  );
+  if (found) {
+    showLine(found.marker, event.speakerId);
+  }
+};
+
+const showLine = (pin: Marker, characterId: string) => {
+  const line = spoken.get(characterId);
+  if (!line) {
+    return;
+  }
+  pin.unbindTooltip();
+  pin.bindTooltip(line.text, {
+    permanent: true,
+    direction: 'top',
+    offset: [0, -28],
+    className: `speech-overhead speech-${line.mode}`
+  });
+};
 
 let encountersInSight: (EncounterInSight & { marker: Marker })[] = [];
 const handleEncountersInSight =

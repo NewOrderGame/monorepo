@@ -1,13 +1,14 @@
 import * as React from 'react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { FogOfWar } from '../components/FogOfWar';
 import { Loader } from '../components/Loader';
 import { Content } from '../components/Content';
-import { MessageLog } from '../components/MessageLog';
+import { HeardLine, MessageLog } from '../components/MessageLog';
 import { World } from '../components/World';
 import { Connection, useConnection } from '../lib/connection';
-import { GeoCoordinates, NogEvent } from '@newordergame/common';
+import { useAuthenticator } from '../lib/hooks/useAuthenticator';
+import { GeoCoordinates, NogEvent, SpeechMode } from '@newordergame/common';
 import logger from '../lib/utils/logger';
 
 export const WorldPage = () => {
@@ -19,6 +20,8 @@ export const WorldPage = () => {
   const [firstCoordinates, setFirstCoordinates] =
     useState<GeoCoordinates | null>(null);
 
+  const speech = useSpeech(connection);
+
   useInitWorldPage(connection, setFirstCoordinates, setLoading);
   useResize(setWindowWidth, setWindowHeight);
 
@@ -27,13 +30,57 @@ export const WorldPage = () => {
       <World firstCoordinates={firstCoordinates} />
       <Character src="/character.png" />
       <FogOfWar width={windowWidth} height={windowHeight} />
-      <MessageLog />
+      <MessageLog
+        lines={speech.lines}
+        overhead={speech.overhead}
+        onSpeak={speech.speak}
+      />
     </>
   ) : (
     <Content>
       <Loader />
     </Content>
   );
+};
+
+const useSpeech = (connection: Connection) => {
+  const { user } = useAuthenticator();
+  const [lines, setLines] = useState<HeardLine[]>([]);
+  const [overhead, setOverhead] = useState<HeardLine | null>(null);
+  const nextId = useRef(1);
+  const mine = user?.getUsername();
+
+  useEffect(() => {
+    const onSpeech = (event: {
+      speakerId: string;
+      speakerName: string;
+      mode: SpeechMode;
+      text: string;
+      delivery: HeardLine['delivery'];
+    }) => {
+      const line: HeardLine = {
+        id: nextId.current,
+        ...event,
+        mine: event.speakerId === mine
+      };
+      nextId.current += 1;
+      setLines((current) => [...current, line].slice(-40));
+      if (line.mine) {
+        setOverhead(line);
+      }
+    };
+
+    connection.gameSocket.on(NogEvent.SPEECH, onSpeech);
+    return () => {
+      connection.gameSocket.off(NogEvent.SPEECH, onSpeech);
+    };
+  }, [connection.gameSocket, mine]);
+
+  const speak = (mode: SpeechMode, text: string) => {
+    connection.gameSocket.emit(NogEvent.SPEAK, { mode, text });
+  };
+
+  return { lines, overhead, speak };
 };
 
 const useInitWorldPage = (

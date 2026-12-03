@@ -14,6 +14,7 @@ import { handleInitWorldPage, handleMoveCharacterAtWorld } from './world';
 //   handleEncounterServiceInitLocationSitePage
 // } from './enter-building';
 import { handleLookAround } from './look-around';
+import { handleSpeak } from './speak';
 
 export const handleUserConnection = async (
   socket: Socket,
@@ -111,6 +112,12 @@ const addUserEventListeners = (
   );
 
   socket.on(NogEvent.LOOK_AROUND, handleLookAround(socket));
+
+  socket.on(
+    NogEvent.SPEAK,
+    ({ mode, text }: { mode: unknown; text: unknown }) =>
+      handleSpeak(gameNamespace, characterId, mode, text)
+  );
 
   // socket.on(NogEvent.ENTER_BUILDING, handleEnterBuilding(socket));
 

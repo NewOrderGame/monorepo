@@ -32,4 +32,5 @@ A dead or unconscious character can only whisper. F5 expands the message window.
 ## Consequences
 
 - Radio, emotes, out-of-character speech, and the `?` name on a distant shout are later slices.
-- The hearing law in `speech.ts` still decides who would hear the line. The log does not call it yet.
+- A spoken line is a request. The world runs `hear()` and sends the result to the ears that heard it. On the street that is distance only: building shells are not in the world yet, and hearing skill is still the base value of 50.
+- The line above a head leaves after a few seconds. A longer line stays longer, up to eight seconds. The log keeps it.
