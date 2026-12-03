@@ -36,11 +36,13 @@ export type HeardLine = {
 export const MessageLog = ({
   lines,
   overhead,
-  onSpeak
+  onSpeak,
+  street = false
 }: {
   lines: HeardLine[];
   overhead: HeardLine | null;
   onSpeak: (mode: SpeechMode, text: string) => void;
+  street?: boolean;
 }) => {
   const [draft, setDraft] = useState('');
   const [above, setAbove] = useState<HeardLine | null>(null);
@@ -83,13 +85,15 @@ export const MessageLog = ({
       send('shout');
     } else if (event.altKey) {
       event.preventDefault();
-      send('whisper');
+      if (!street) {
+        send('whisper');
+      }
     }
   };
 
   const say = (event: FormEvent) => {
     event.preventDefault();
-    send('talk');
+    send(street ? 'shout' : 'talk');
   };
 
   return (
@@ -112,12 +116,23 @@ export const MessageLog = ({
             <Mode
               type="button"
               $mode="whisper"
-              title={SHORTCUT.whisper}
+              title={
+                street ? 'Only in an encounter or a building' : SHORTCUT.whisper
+              }
+              disabled={street}
               onClick={() => send('whisper')}
             >
               {MODE_LABEL.whisper}
             </Mode>
-            <Mode type="submit" $mode="talk" title={SHORTCUT.talk}>
+            <Mode
+              type="button"
+              $mode="talk"
+              title={
+                street ? 'Only in an encounter or a building' : SHORTCUT.talk
+              }
+              disabled={street}
+              onClick={() => send('talk')}
+            >
               {MODE_LABEL.talk}
             </Mode>
             <Mode
@@ -134,7 +149,7 @@ export const MessageLog = ({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Say something"
+            placeholder={street ? 'Shout something' : 'Say something'}
           />
         </Composer>
       </Panel>
@@ -222,6 +237,11 @@ const Mode = styled.button<{ $mode: SpeechMode }>`
   opacity: ${(props) => (props.$mode === 'whisper' ? 0.55 : 1)};
   padding: 4px 8px;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 `;
 
 const Entry = styled.input`

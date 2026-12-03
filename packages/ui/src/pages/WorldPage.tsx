@@ -34,6 +34,7 @@ export const WorldPage = () => {
         lines={speech.lines}
         overhead={speech.overhead}
         onSpeak={speech.speak}
+        street
       />
     </>
   ) : (

@@ -6,8 +6,10 @@ import { speechHoldMs } from '../lib/speech-hold';
 
 const line = () => screen.getByRole('textbox', { name: 'Line' });
 
-const renderLog = (onSpeak = jest.fn()) =>
-  render(<MessageLog lines={[]} overhead={null} onSpeak={onSpeak} />);
+const renderLog = (onSpeak = jest.fn(), street = false) =>
+  render(
+    <MessageLog lines={[]} overhead={null} onSpeak={onSpeak} street={street} />
+  );
 
 describe('MessageLog', () => {
   it('asks the world to whisper, say, or shout', () => {
@@ -69,6 +71,19 @@ describe('MessageLog', () => {
     expect(screen.queryByText('hey')).not.toBeInTheDocument();
     expect(screen.getByText('You shout: hey')).toBeInTheDocument();
     jest.useRealTimers();
+  });
+
+  it('on the street only a shout is asked', () => {
+    const onSpeak = jest.fn();
+    renderLog(onSpeak, true);
+
+    expect(screen.getByRole('button', { name: 'Whisper' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Say' })).toBeDisabled();
+    userEvent.type(line(), 'quiet');
+    fireEvent.submit(line().closest('form') as HTMLFormElement);
+
+    expect(onSpeak).toHaveBeenCalledTimes(1);
+    expect(onSpeak).toHaveBeenCalledWith('shout', 'quiet');
   });
 
   it('does not ask the world to send an empty line', () => {

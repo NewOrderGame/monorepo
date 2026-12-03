@@ -120,8 +120,8 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 - A bot does not leave an encounter when the player does.
 - A bot can freeze on the map, and then no encounter starts with it.
-- Street speech still allows whisper and talk. [Plan 0009](docs/plans/0009-places-and-speech.md) says the world map is shout only.
+- Street speech is shout only. A shout reaches people who can see the speaker. Whisper and talk are refused until an encounter or a building exists.
 
 ## Next step
 
-Read [plan 0009](docs/plans/0009-places-and-speech.md) and pick the first code slice from it. Likely: the world map accepts only a shout. Do not deploy and do not add a model client.
+An encounter or a building where whisper and talk work, from [plan 0009](docs/plans/0009-places-and-speech.md). Do not deploy and do not add a model client.

@@ -3,7 +3,6 @@ import { Namespace } from 'socket.io';
 import {
   CharacterAtWorld,
   Delivery,
-  hear,
   NogEvent,
   SpeechMode
 } from '@newordergame/common';
@@ -13,9 +12,6 @@ import { logger } from '@newordergame/common';
 const SPEECH_MODES: SpeechMode[] = ['whisper', 'talk', 'shout'];
 const MAX_LINE = 200;
 
-// Hearing and voice are not on the character yet. Skill 50 is the base range.
-const EAR = { hearing: 50, voice: 50, condition: 1 };
-
 export type SpeechLine = {
   speakerId: string;
   speakerName: string;
@@ -24,33 +20,25 @@ export type SpeechLine = {
   delivery: Exclude<Delivery, 'none'>;
 };
 
+// On the world map only a shout carries, and only to someone who can see
+// the speaker. Whisper and talk wait for an encounter or a building.
 export const whoHearsOnStreet = (
   speaker: CharacterAtWorld,
   others: CharacterAtWorld[],
   mode: SpeechMode
 ): { characterId: string; delivery: SpeechLine['delivery'] }[] => {
+  if (mode !== 'shout') {
+    return [];
+  }
   return others.flatMap((listener) => {
     if (listener.characterId === speaker.characterId) {
       return [];
     }
     const distance = getDistance(speaker.coordinates, listener.coordinates);
-    const delivery = hear({
-      mode,
-      footprints: [],
-      floors: [],
-      speaker: {
-        ...EAR,
-        spot: { kind: 'outdoor', at: { x: 0, y: 0 } }
-      },
-      listener: {
-        ...EAR,
-        spot: { kind: 'outdoor', at: { x: distance, y: 0 } }
-      }
-    });
-    if (delivery === 'none') {
+    if (distance > listener.stats.sightRange) {
       return [];
     }
-    return [{ characterId: listener.characterId, delivery }];
+    return [{ characterId: listener.characterId, delivery: 'clear' as const }];
   });
 };
 
@@ -69,6 +57,9 @@ export const handleSpeak = (
   }
   const speaker = characterAtWorldStore.get(characterId);
   if (!speaker) {
+    return;
+  }
+  if (mode !== 'shout') {
     return;
   }
 

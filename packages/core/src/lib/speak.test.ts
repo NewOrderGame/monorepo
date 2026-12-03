@@ -1,12 +1,26 @@
 import { computeDestinationPoint } from 'geolib';
-import { CharacterAtWorld } from '@newordergame/common';
+import { CharacterAtWorld, CharacterStats } from '@newordergame/common';
 import { whoHearsOnStreet } from './speak';
 
-const person = (characterId: string, lat: number, lng: number) => {
+const stats = (sightRange: number) => {
+  return {
+    sightRange,
+    speed: 4,
+    outlook: { 0: 0, 1: 0, 2: 0 }
+  } as CharacterStats;
+};
+
+const person = (
+  characterId: string,
+  lat: number,
+  lng: number,
+  sightRange = 100
+) => {
   return {
     characterId,
     nickname: characterId,
-    coordinates: { lat, lng }
+    coordinates: { lat, lng },
+    stats: stats(sightRange)
   } as CharacterAtWorld;
 };
 
@@ -22,25 +36,24 @@ const metersAway = (meters: number) => {
 describe('whoHearsOnStreet', () => {
   const speakerAt = { lat: 46.4853, lng: 30.7406 };
 
-  it('lets a nearby person hear talk and not a whisper', () => {
+  it('refuses talk and whisper on the street', () => {
     const { there } = metersAway(10);
     const speaker = person('a', speakerAt.lat, speakerAt.lng);
     const listener = person('b', there.lat, there.lng);
 
-    expect(whoHearsOnStreet(speaker, [speaker, listener], 'talk')).toEqual([
-      { characterId: 'b', delivery: 'clear' }
-    ]);
+    expect(whoHearsOnStreet(speaker, [listener], 'talk')).toEqual([]);
     expect(whoHearsOnStreet(speaker, [listener], 'whisper')).toEqual([]);
   });
 
-  it('drops talk past 12 m and still carries a shout', () => {
-    const { there } = metersAway(20);
+  it('carries a shout to someone who can see the speaker', () => {
+    const near = metersAway(20);
+    const far = metersAway(50);
     const speaker = person('a', speakerAt.lat, speakerAt.lng);
-    const listener = person('b', there.lat, there.lng);
+    const listener = person('b', near.there.lat, near.there.lng, 40);
+    const beyond = person('c', far.there.lat, far.there.lng, 40);
 
-    expect(whoHearsOnStreet(speaker, [listener], 'talk')).toEqual([]);
-    expect(whoHearsOnStreet(speaker, [listener], 'shout')).toEqual([
-      { characterId: 'b', delivery: 'clear' }
-    ]);
+    expect(
+      whoHearsOnStreet(speaker, [speaker, listener, beyond], 'shout')
+    ).toEqual([{ characterId: 'b', delivery: 'clear' }]);
   });
 });
