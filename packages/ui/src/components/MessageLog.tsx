@@ -31,6 +31,7 @@ export type HeardLine = {
   text: string;
   delivery: 'clear' | 'muffled';
   mine: boolean;
+  encounterId?: string;
 };
 
 export const MessageLog = ({
@@ -161,6 +162,9 @@ const written = (line: HeardLine): string => {
   const muffled = line.delivery === 'muffled' ? ', muffled' : '';
   if (line.mine) {
     return `${SAID[line.mode]}: ${line.text}`;
+  }
+  if (line.encounterId && line.mode === 'shout') {
+    return `${line.speakerName} shouts from the encounter: ${line.text}`;
   }
   const verb = { whisper: 'whispers', talk: 'says', shout: 'shouts' }[
     line.mode

@@ -22,6 +22,7 @@ export type SpeechLine = {
   mode: SpeechMode;
   text: string;
   delivery: Exclude<Delivery, 'none'>;
+  encounterId?: string;
 };
 
 // On the world map only a shout carries, and only to someone who can see
@@ -106,7 +107,11 @@ export const handleSpeak = (
         stats: character.stats
       } as CharacterAtWorld;
       whoHearsOnStreet(mouth, characterAtWorldStore.getAll(), 'shout').forEach(
-        (heard) => tell(heard.characterId, heard.delivery)
+        (heard) =>
+          namespace.to(heard.characterId).emit(NogEvent.SPEECH, {
+            ...payload(heard.delivery),
+            encounterId: encounter.encounterId
+          })
       );
     }
     logger.info({ characterId, mode, place: 'encounter' }, 'Spoke');

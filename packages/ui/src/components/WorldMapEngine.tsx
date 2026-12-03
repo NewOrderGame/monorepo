@@ -96,7 +96,11 @@ const handleSpeech = (event: {
   speakerId: string;
   mode: SpeechMode;
   text: string;
+  encounterId?: string;
 }) => {
+  if (event.encounterId) {
+    rememberEncounterLine(event.encounterId, event.text, event.mode);
+  }
   const previous = spoken.get(event.speakerId);
   if (previous) {
     window.clearTimeout(previous.timer);
@@ -138,15 +142,58 @@ const handleEncountersInSight =
       character.marker.remove();
     });
     encountersInSight = [];
-    encounters.forEach((character) => {
+    encounters.forEach((encounter) => {
+      const pin = marker(encounter.coordinates, {
+        icon: encounterIcon
+      }).addTo(map);
       encountersInSight.push({
-        ...character,
-        marker: marker(character.coordinates, {
-          icon: encounterIcon
-        }).addTo(map)
+        ...encounter,
+        marker: pin
       });
+      showEncounterLine(pin, encounter.encounterId);
     });
   };
+
+const encounterLines = new Map<string, Spoken>();
+
+const rememberEncounterLine = (
+  encounterId: string,
+  text: string,
+  mode: SpeechMode
+) => {
+  const previous = encounterLines.get(encounterId);
+  if (previous) {
+    window.clearTimeout(previous.timer);
+  }
+  const timer = window.setTimeout(() => {
+    encounterLines.delete(encounterId);
+    const found = encountersInSight.find(
+      (encounter) => encounter.encounterId === encounterId
+    );
+    found?.marker.unbindTooltip();
+  }, speechHoldMs(text));
+  encounterLines.set(encounterId, { text, mode, timer });
+  const found = encountersInSight.find(
+    (encounter) => encounter.encounterId === encounterId
+  );
+  if (found) {
+    showEncounterLine(found.marker, encounterId);
+  }
+};
+
+const showEncounterLine = (pin: Marker, encounterId: string) => {
+  const line = encounterLines.get(encounterId);
+  if (!line) {
+    return;
+  }
+  pin.unbindTooltip();
+  pin.bindTooltip(line.text, {
+    permanent: true,
+    direction: 'top',
+    offset: [0, -24],
+    className: `speech-overhead speech-${line.mode}`
+  });
+};
 
 const handleMoveCharacterAtWorld =
   (map: LeafletMap) =>

@@ -18,6 +18,7 @@ export const useSpeech = (connection: Connection) => {
       mode: SpeechMode;
       text: string;
       delivery: HeardLine['delivery'];
+      encounterId?: string;
     }) => {
       const line: HeardLine = {
         id: nextId.current,
