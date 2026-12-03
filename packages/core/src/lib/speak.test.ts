@@ -1,6 +1,6 @@
 import { computeDestinationPoint } from 'geolib';
 import { CharacterAtWorld, CharacterStats } from '@newordergame/common';
-import { whoHearsOnStreet } from './speak';
+import { whoHearsInMeeting, whoHearsOnStreet } from './speak';
 
 const stats = (sightRange: number) => {
   return {
@@ -32,6 +32,17 @@ const metersAway = (meters: number) => {
     there: { lat: point.latitude, lng: point.longitude }
   };
 };
+
+describe('whoHearsInMeeting', () => {
+  it('lets every other person in the meeting hear', () => {
+    const heard = whoHearsInMeeting('a', [
+      { characterId: 'a', nickname: 'A' },
+      { characterId: 'b', nickname: 'B' }
+    ]);
+
+    expect(heard).toEqual([{ characterId: 'b', delivery: 'clear' }]);
+  });
+});
 
 describe('whoHearsOnStreet', () => {
   const speakerAt = { lat: 46.4853, lng: 30.7406 };

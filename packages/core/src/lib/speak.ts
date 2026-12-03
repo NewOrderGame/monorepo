@@ -3,10 +3,14 @@ import { Namespace } from 'socket.io';
 import {
   CharacterAtWorld,
   Delivery,
+  EncounterParticipant,
   NogEvent,
+  NogPage,
   SpeechMode
 } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
+import characterStore from './store/character-store';
+import encounterStore from './store/encounter-store';
 import { logger } from '@newordergame/common';
 
 const SPEECH_MODES: SpeechMode[] = ['whisper', 'talk', 'shout'];
@@ -42,6 +46,20 @@ export const whoHearsOnStreet = (
   });
 };
 
+// An encounter is still one tight spot, so whisper and talk reach everyone
+// in it. Hex distance comes later. A shout also reaches the street.
+export const whoHearsInMeeting = (
+  speakerId: string,
+  participants: EncounterParticipant[]
+): { characterId: string; delivery: SpeechLine['delivery'] }[] => {
+  return participants
+    .filter((participant) => participant.characterId !== speakerId)
+    .map((participant) => ({
+      characterId: participant.characterId,
+      delivery: 'clear' as const
+    }));
+};
+
 export const handleSpeak = (
   namespace: Namespace,
   characterId: string,
@@ -55,34 +73,60 @@ export const handleSpeak = (
   if (!line) {
     return;
   }
-  const speaker = characterAtWorldStore.get(characterId);
-  if (!speaker) {
-    return;
-  }
-  if (mode !== 'shout') {
+  const character = characterStore.get(characterId);
+  if (!character) {
     return;
   }
 
   const payload = (delivery: SpeechLine['delivery']): SpeechLine => ({
-    speakerId: speaker.characterId,
-    speakerName: speaker.nickname,
+    speakerId: character.characterId,
+    speakerName: character.nickname,
     mode,
     text: line,
     delivery
   });
 
-  // The speaker always hears their own line. The world still chooses the rest.
-  namespace.to(speaker.characterId).emit(NogEvent.SPEECH, payload('clear'));
+  const tell = (id: string, delivery: SpeechLine['delivery']) => {
+    namespace.to(id).emit(NogEvent.SPEECH, payload(delivery));
+  };
 
-  whoHearsOnStreet(speaker, characterAtWorldStore.getAll(), mode).forEach(
-    (heard) => {
-      namespace
-        .to(heard.characterId)
-        .emit(NogEvent.SPEECH, payload(heard.delivery));
+  if (character.page === NogPage.ENCOUNTER && character.encounterId) {
+    const encounter = encounterStore.get(character.encounterId);
+    if (!encounter) {
+      return;
     }
+    tell(character.characterId, 'clear');
+    whoHearsInMeeting(character.characterId, encounter.participants).forEach(
+      (heard) => tell(heard.characterId, heard.delivery)
+    );
+    if (mode === 'shout') {
+      const mouth = {
+        characterId: character.characterId,
+        coordinates: encounter.coordinates,
+        stats: character.stats
+      } as CharacterAtWorld;
+      whoHearsOnStreet(mouth, characterAtWorldStore.getAll(), 'shout').forEach(
+        (heard) => tell(heard.characterId, heard.delivery)
+      );
+    }
+    logger.info({ characterId, mode, place: 'encounter' }, 'Spoke');
+    return;
+  }
+
+  const speaker = characterAtWorldStore.get(characterId);
+  if (!speaker || mode !== 'shout') {
+    return;
+  }
+
+  tell(speaker.characterId, 'clear');
+  whoHearsOnStreet(speaker, characterAtWorldStore.getAll(), mode).forEach(
+    (heard) => tell(heard.characterId, heard.delivery)
   );
 
-  logger.info({ characterId: speaker.characterId, mode }, 'Spoke');
+  logger.info(
+    { characterId: speaker.characterId, mode, place: 'street' },
+    'Spoke'
+  );
 };
 
 const isMode = (mode: unknown): mode is SpeechMode => {

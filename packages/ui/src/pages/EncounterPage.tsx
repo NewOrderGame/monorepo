@@ -4,7 +4,9 @@ import { EncounterParticipant, NogEvent } from '@newordergame/common';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { Loader } from '../components/Loader';
 import { Content } from '../components/Content';
+import { MessageLog } from '../components/MessageLog';
 import { Connection, useConnection } from '../lib/connection';
+import { useSpeech } from '../lib/useSpeech';
 import logger from '../lib/utils/logger';
 
 export const EncounterPage = () => {
@@ -12,6 +14,7 @@ export const EncounterPage = () => {
   const connection = useConnection();
   const authenticator = useAuthenticator();
   const [participants, setParticipants] = useState<EncounterParticipant[]>();
+  const speech = useSpeech(connection);
 
   useInitEncounterPage(connection, setParticipants);
 
@@ -33,6 +36,11 @@ export const EncounterPage = () => {
           <form onSubmit={handleSubmit(connection)}>
             <button type="submit">Move on</button>
           </form>
+          <MessageLog
+            lines={speech.lines}
+            overhead={speech.overhead}
+            onSpeak={speech.speak}
+          />
         </>
       ) : (
         <Loader />
