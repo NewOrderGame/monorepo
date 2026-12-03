@@ -1,4 +1,5 @@
 import { AxialHex, Hexagon, Indoor } from '..';
+import { CellActionPermission, CellElement } from './enums';
 import { BoolHexMapLayer, BoolHexMapLayers, HexMap } from './hex-map';
 
 export class IndoorHexMap extends HexMap implements Indoor {
@@ -32,3 +33,30 @@ export class IndoorHexMap extends HexMap implements Indoor {
     super(id, maxX, maxY, maps);
   }
 }
+
+// The longest wall is the street edge for now. One cell in its middle
+// is the door. A real street side can replace this later.
+export const openFacadeDoor = (
+  interior: IndoorHexMap,
+  outline: AxialHex[],
+  wallIndex: number
+): AxialHex | null => {
+  if (wallIndex < 0 || wallIndex + 1 >= outline.length) {
+    return null;
+  }
+  const line = Hexagon.axialDrawLine(
+    outline[wallIndex],
+    outline[wallIndex + 1]
+  );
+  if (!line.length) {
+    return null;
+  }
+  const door = line[Math.floor((line.length - 1) / 2)];
+  const cell = interior.map[door.x]?.[door.y];
+  if (!cell || cell.element !== CellElement.WALL) {
+    return null;
+  }
+  cell.element = CellElement.GATEWAY;
+  cell.actionPermission = CellActionPermission.PASS;
+  return door;
+};

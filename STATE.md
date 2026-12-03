@@ -20,7 +20,7 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 - **World tick.** 4 ticks per second. Each tick checks who can see whom, resolves encounters, moves characters, and pushes sight updates. Sight and encounters are in meters.
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.
 - **Outlook axes in the current UI.** `0` Good/Bad, `1` New/Old, `2` Order/Chaos. The form submits integers. The Yup schema allows -100..100; the form inputs are -10..10. Hostility is "any axis has opposite signs". Zero does not count as opposite. See `areEnemies` in `packages/core/src/lib/character.ts`.
-- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. Nothing walks those cells yet. The enter-building handlers are commented out.
+- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. One cell in the middle of the longest wall is a door (`GATEWAY`, passable). Nothing walks those cells yet. The enter-building handlers are commented out.
 - **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library. The screen that draws it is not.
 - **Encounter distance.** 10 m. Cooldown 5 s.
 
@@ -125,4 +125,4 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-A door on one footprint, then walk the hexes that `IndoorHexMap` already builds. Do not deploy and do not add a model client.
+Walk the hexes that `IndoorHexMap` already builds, entering through the door on the longest wall. Do not deploy and do not add a model client.

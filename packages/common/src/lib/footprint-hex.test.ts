@@ -1,4 +1,11 @@
-import { CellElement, IndoorHexMap, Utils, WayOverpassElement } from '..';
+import {
+  CellActionPermission,
+  CellElement,
+  IndoorHexMap,
+  Utils,
+  WayOverpassElement,
+  openFacadeDoor
+} from '..';
 
 // OSM way 160116255, a hotel on Rishelievska in Odesa.
 const hotel: WayOverpassElement = {
@@ -100,6 +107,23 @@ describe('a building footprint', () => {
 
     expect(longest).toBe(3);
     expect(outline[longest].y).toBe(outline[longest + 1].y);
+  });
+
+  it('cuts one door into the longest wall', () => {
+    const outline = Utils.Overpass.convertWayToAxialHex(hotel);
+    const longest = Utils.Overpass.determineLongestWallIndex(hotel);
+    const interior = new IndoorHexMap('hotel', '160116255', 0, outline);
+    const wallsBefore = count(interior, CellElement.WALL);
+
+    const door = openFacadeDoor(interior, outline, longest);
+
+    expect(door).not.toBeNull();
+    expect(door?.y).toBe(outline[longest].y);
+    expect(count(interior, CellElement.GATEWAY)).toBe(1);
+    expect(count(interior, CellElement.WALL)).toBe(wallsBefore - 1);
+    expect(interior.map[door!.x][door!.y].actionPermission).toBe(
+      CellActionPermission.PASS
+    );
   });
 
   it('keeps the last edge of an open outline', () => {
