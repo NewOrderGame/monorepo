@@ -6,12 +6,13 @@ import {
   EncounterParticipant,
   NogEvent,
   NogPage,
-  SpeechMode
+  SpeechMode,
+  logger
 } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
 import encounterStore from './store/encounter-store';
-import { logger } from '@newordergame/common';
+import { rememberEncounterSpeech } from './encounter-log';
 
 const SPEECH_MODES: SpeechMode[] = ['whisper', 'talk', 'shout'];
 const MAX_LINE = 200;
@@ -96,6 +97,12 @@ export const handleSpeak = (
     if (!encounter) {
       return;
     }
+    rememberEncounterSpeech(encounter.encounterId, {
+      speakerId: character.characterId,
+      speakerName: character.nickname,
+      mode,
+      text: line
+    });
     tell(character.characterId, 'clear');
     whoHearsInMeeting(character.characterId, encounter.participants).forEach(
       (heard) => tell(heard.characterId, heard.delivery)

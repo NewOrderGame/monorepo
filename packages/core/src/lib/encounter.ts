@@ -25,6 +25,7 @@ import {
   setEncounterSocket
 } from './store/encounter-socket-store';
 import { nanoid } from 'nanoid';
+import { forgetEncounterSpeech, readEncounterSpeech } from './encounter-log';
 
 export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   const isEncounterService =
@@ -45,6 +46,47 @@ export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   //     const encounter = createEncounter();
   //   }
   // );
+};
+
+const admitParticipant = (encounter: Encounter, character: Character) => {
+  const present = encounter.participants.some(
+    (participant) => participant.characterId === character.characterId
+  );
+  if (present) {
+    return false;
+  }
+  encounter.participants = [
+    ...encounter.participants,
+    {
+      characterId: character.characterId,
+      nickname: character.nickname
+    }
+  ];
+  return true;
+};
+
+const publishEncounter = (encounter: Encounter, gameNamespace: Namespace) => {
+  const lines = readEncounterSpeech(encounter.encounterId);
+  const participants = encounter.participants.map((participant) => ({
+    ...participant
+  }));
+  encounter.participants.forEach((participant) => {
+    gameNamespace
+      .to(participant.characterId)
+      .emit(NogEvent.INIT_ENCOUNTER_PAGE, {
+        participants,
+        lines
+      });
+  });
+};
+
+const releaseToWorld = (character: Character, gameNamespace: Namespace) => {
+  character.encounterId = null;
+  character.page = NogPage.WORLD;
+  characterStore.set(character.characterId, { ...character });
+  gameNamespace.to(character.characterId).emit(NogEvent.REDIRECT, {
+    page: NogPage.WORLD
+  });
 };
 
 export const createEncounter = (
@@ -248,18 +290,22 @@ export const handleCharacterJoinEncounter = (
       'Encounter'
     );
 
+    const joined = admitParticipant(encounter, character);
     character.page = NogPage.ENCOUNTER;
     character.encounterId = encounterId;
     character.coordinates = encounter.coordinates;
     characterStore.set(character.characterId, { ...character });
+    encounterStore.set(encounterId, encounter);
 
     characterAtWorldStore.delete(characterAtWorld.characterId);
-
-    encounterStore.set(encounterId, encounter);
 
     gameNamespace
       .to(characterAtWorld.characterId)
       .emit(NogEvent.REDIRECT, { page: NogPage.ENCOUNTER });
+
+    if (joined) {
+      publishEncounter(encounter, gameNamespace);
+    }
   }
 };
 
@@ -288,6 +334,10 @@ export const exitEncounter = ({
 
     if (!encounter.participants.length) {
       encounterStore.delete(encounter.encounterId);
+      forgetEncounterSpeech(encounter.encounterId);
+    } else {
+      encounterStore.set(encounter.encounterId, encounter);
+      publishEncounter(encounter, gameNamespace);
     }
 
     gameNamespace.to(characterA.characterId).emit(NogEvent.REDIRECT, {
@@ -311,7 +361,11 @@ export const handleExitEncounter =
     const encounter = encounterStore.get(characterA.encounterId as string);
 
     if (!encounter) {
-      logger.error('Encounter not found');
+      logger.info(
+        { characterId: characterA.characterId },
+        'Encounter already gone, returning to the world'
+      );
+      releaseToWorld(characterA, gameNamespace);
       return;
     }
 
@@ -319,7 +373,8 @@ export const handleExitEncounter =
   };
 
 export const handleInitEncounterPage =
-  (socket: Socket, characterId: string) => async () => {
+  (socket: Socket, gameNamespace: Namespace, characterId: string) =>
+  async () => {
     logger.info({ socketId: socket.id }, 'Encounter init');
 
     const character = characterStore.get(characterId);
@@ -330,14 +385,32 @@ export const handleInitEncounterPage =
       return;
     }
 
-    if (character.page === NogPage.ENCOUNTER) {
-      const encounter: Encounter | undefined = encounterStore.get(
-        character.encounterId as string
-      );
-      if (encounter) {
-        socket.emit(NogEvent.INIT_ENCOUNTER_PAGE, {
-          participants: encounter.participants
-        });
-      }
+    if (character.page !== NogPage.ENCOUNTER) {
+      return;
     }
+
+    const encounter: Encounter | undefined = encounterStore.get(
+      character.encounterId as string
+    );
+    if (!encounter) {
+      logger.info(
+        { characterId: character.characterId },
+        'Encounter already gone, returning to the world'
+      );
+      releaseToWorld(character, gameNamespace);
+      return;
+    }
+
+    if (admitParticipant(encounter, character)) {
+      encounterStore.set(encounter.encounterId, encounter);
+      publishEncounter(encounter, gameNamespace);
+      return;
+    }
+
+    socket.emit(NogEvent.INIT_ENCOUNTER_PAGE, {
+      participants: encounter.participants.map((participant) => ({
+        ...participant
+      })),
+      lines: readEncounterSpeech(encounter.encounterId)
+    });
   };

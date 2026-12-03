@@ -8,7 +8,7 @@ Last updated: 2026-12-03.
 
 A multiplayer walk through a real city. The outdoor map is OpenStreetMap. Buildings are footprints from OSM, not hand-drawn levels. The intended tone is the remains of a previous world: you move through a bank, a yard, a street, and the game tells you what that feels like in your body and your inventory.
 
-Today you can create a character, walk the map, and see other characters and encounters nearby. Entering a building is only sketched. There is no interior you can walk, no inventory, no skills, and no chat. Nothing in the running game decides outcomes except the tick.
+Today you can create a character, walk the map, and see other characters and encounters nearby. Entering a building is only sketched. There is no interior you can walk, no inventory, and no skills. Chat is in the world: a shout on the street, and whisper, talk, and shout inside an encounter. Nothing in the running game decides outcomes except the tick.
 
 Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATES` in `@newordergame/common`).
 
@@ -28,17 +28,17 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 
 Yarn workspaces plus Lerna. Node version pinned in `.nvmrc` to 16.20.2.
 
-| Package | Role |
-| --- | --- |
-| `packages/common` | Shared types, enums, Yup schemas, Overpass helpers. Published in the past as `@newordergame/common` 1.0.62. |
-| `packages/core` | Game server: Express, Socket.IO, in-memory stores, tick. |
-| `packages/encounter` | Separate process. Socket.IO client of core. Look-around and create-encounter. |
-| `packages/ui` | CRA (`react-scripts` 5 via `react-app-rewired`), Amplify UI 4, Leaflet, styled-components, Formik. |
-| `packages/core/aws` | CDK: Fargate service, ALB, VPC across 2 AZs, HTTPS on `core.newordergame.com`. |
-| `packages/ui/aws` | CDK: private S3, CloudFront, `play.newordergame.com`. |
-| `infrastructure/auth` | Cognito user pool. |
-| `infrastructure/landing-page` | Separate landing stack. |
-| `.nogrc` | Which workspaces `yarn dev` starts: common, ui, core, encounter. |
+| Package                       | Role                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `packages/common`             | Shared types, enums, Yup schemas, Overpass helpers. Published in the past as `@newordergame/common` 1.0.62. |
+| `packages/core`               | Game server: Express, Socket.IO, in-memory stores, tick.                                                    |
+| `packages/encounter`          | Separate process. Socket.IO client of core. Look-around and create-encounter.                               |
+| `packages/ui`                 | CRA (`react-scripts` 5 via `react-app-rewired`), Amplify UI 4, Leaflet, styled-components, Formik.          |
+| `packages/core/aws`           | CDK: Fargate service, ALB, VPC across 2 AZs, HTTPS on `core.newordergame.com`.                              |
+| `packages/ui/aws`             | CDK: private S3, CloudFront, `play.newordergame.com`.                                                       |
+| `infrastructure/auth`         | Cognito user pool.                                                                                          |
+| `infrastructure/landing-page` | Separate landing stack.                                                                                     |
+| `.nogrc`                      | Which workspaces `yarn dev` starts: common, ui, core, encounter.                                            |
 
 Core also has a second deploy path: Docker image pushed and started over SSH on a host the scripts call Citadel. AWS and Citadel are both historical. Neither is the target for a cheap demo until `docs/plans/0005-demo-hosting.md` is accepted.
 
@@ -98,11 +98,11 @@ What did not start:
 
 Env files created for this boot, all gitignored:
 
-| File | Required to boot |
-| --- | --- |
-| `packages/ui/environment/.env.development` | `REACT_APP_NOG_USER_POOL_ID`, `REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID`, `REACT_APP_NOG_USER_POOL_REGION`. `REACT_APP_NOG_CORE_URL=http://localhost:5010`. |
-| `packages/core/environment/.env.development` | `NOG_UI_ORIGIN` (core throws if it is missing), `NOG_PORT=5010`, `NOG_ENCOUNTER_SERVICE_SECRET`. |
-| `packages/encounter/environment/.env.development` | `NOG_CORE_URL=ws://localhost:5010`, the same `NOG_ENCOUNTER_SERVICE_SECRET`. |
+| File                                              | Required to boot                                                                                                                                         |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/environment/.env.development`        | `REACT_APP_NOG_USER_POOL_ID`, `REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID`, `REACT_APP_NOG_USER_POOL_REGION`. `REACT_APP_NOG_CORE_URL=http://localhost:5010`. |
+| `packages/core/environment/.env.development`      | `NOG_UI_ORIGIN` (core throws if it is missing), `NOG_PORT=5010`, `NOG_ENCOUNTER_SERVICE_SECRET`.                                                         |
+| `packages/encounter/environment/.env.development` | `NOG_CORE_URL=ws://localhost:5010`, the same `NOG_ENCOUNTER_SERVICE_SECRET`.                                                                             |
 
 Repeat the boot:
 
@@ -121,7 +121,7 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 - A bot does not leave an encounter when the player does.
 - A bot can freeze on the map, and then no encounter starts with it.
 - Street speech is shout only. A shout reaches people who can see the speaker.
-- Inside an encounter, whisper, talk, and shout reach everyone in that meeting. A shout also reaches people on the street who can see the meeting. There are no hexes yet, so whisper is not measured in cells.
+- Inside an encounter, whisper, talk, and shout reach everyone in that meeting, including someone who walks in after it opened. The meeting keeps those lines until the last person leaves, and opening the encounter page again shows them. A shout also reaches people on the street who can see the meeting. There are no hexes yet, so whisper is not measured in cells. The log lives in the core process: a server restart clears it.
 
 ## Next step
 

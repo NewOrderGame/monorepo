@@ -103,7 +103,7 @@ const addUserEventListeners = (
 
   socket.on(
     NogEvent.INIT_ENCOUNTER_PAGE,
-    handleInitEncounterPage(socket, characterId)
+    handleInitEncounterPage(socket, gameNamespace, characterId)
   );
 
   socket.on(

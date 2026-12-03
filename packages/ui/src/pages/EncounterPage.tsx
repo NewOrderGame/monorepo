@@ -1,12 +1,12 @@
 import * as React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EncounterParticipant, NogEvent } from '@newordergame/common';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { Loader } from '../components/Loader';
 import { Content } from '../components/Content';
 import { MessageLog } from '../components/MessageLog';
 import { Connection, useConnection } from '../lib/connection';
-import { useSpeech } from '../lib/useSpeech';
+import { EncounterSpeechLine, useSpeech } from '../lib/useSpeech';
 import logger from '../lib/utils/logger';
 
 export const EncounterPage = () => {
@@ -15,8 +15,15 @@ export const EncounterPage = () => {
   const authenticator = useAuthenticator();
   const [participants, setParticipants] = useState<EncounterParticipant[]>();
   const speech = useSpeech(connection);
+  const restoreLines = useRef(speech.restore);
+  restoreLines.current = speech.restore;
 
-  useInitEncounterPage(connection, setParticipants);
+  useInitEncounterPage(connection, (payload) => {
+    setParticipants(payload.participants);
+    if (Array.isArray(payload.lines)) {
+      restoreLines.current(payload.lines);
+    }
+  });
 
   const others = participants?.filter(
     (participant) => participant.characterId !== authenticator.user.username
@@ -51,25 +58,32 @@ export const EncounterPage = () => {
 
 const useInitEncounterPage = (
   connection: Connection,
-  setParticipants: (participant: EncounterParticipant[]) => void
+  onInit: (payload: {
+    participants: EncounterParticipant[];
+    lines?: EncounterSpeechLine[];
+  }) => void
 ) => {
+  const onInitRef = useRef(onInit);
+  onInitRef.current = onInit;
+
   useEffect(() => {
     logger.info('Encounter Page init');
 
-    connection.gameSocket.emit(NogEvent.INIT_ENCOUNTER_PAGE);
+    const handle = (payload: {
+      participants: EncounterParticipant[];
+      lines?: EncounterSpeechLine[];
+    }) => {
+      onInitRef.current(payload);
+    };
 
-    connection.gameSocket.on(
-      NogEvent.INIT_ENCOUNTER_PAGE,
-      ({ participants }) => {
-        setParticipants(participants);
-      }
-    );
+    connection.gameSocket.emit(NogEvent.INIT_ENCOUNTER_PAGE);
+    connection.gameSocket.on(NogEvent.INIT_ENCOUNTER_PAGE, handle);
 
     return () => {
       logger.info('Encounter Page destroy');
-      connection.gameSocket.off(NogEvent.INIT_ENCOUNTER_PAGE);
+      connection.gameSocket.off(NogEvent.INIT_ENCOUNTER_PAGE, handle);
     };
-  }, []);
+  }, [connection.gameSocket]);
 };
 
 const handleSubmit =
