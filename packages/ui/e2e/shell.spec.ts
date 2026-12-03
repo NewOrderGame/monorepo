@@ -31,7 +31,7 @@ test.describe('regression', () => {
   });
 
   test('a deep link still shows the sign-in shell', async ({ page }) => {
-    for (const path of ['/world', '/encounter', '/missing']) {
+    for (const path of ['/world', '/encounter', '/building', '/missing']) {
       await page.goto(path);
 
       await expect(page).toHaveTitle('New Order Game');

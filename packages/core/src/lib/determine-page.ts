@@ -7,6 +7,8 @@ export const determinePage = (character: Character): NogPage => {
     page = NogPage.CHARACTER;
   } else if (character.encounterId) {
     page = NogPage.ENCOUNTER;
+  } else if (character.buildingId) {
+    page = NogPage.BUILDING;
   } else {
     page = NogPage.WORLD;
   }

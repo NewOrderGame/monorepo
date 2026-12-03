@@ -64,6 +64,8 @@ export const handleNpcServiceConnection = (npcSocket: Socket) => {
       encounterId: null,
       encounterEndTime: null,
       buildingId: null,
+      cell: null,
+      exit: null,
       page: NogPage.WORLD,
       stats: {
         sightRange: 80,

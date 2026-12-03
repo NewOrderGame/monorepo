@@ -3,6 +3,10 @@ import { logger } from '@newordergame/common';
 import { NogEvent } from '@newordergame/common';
 import { handleLookAround } from './lib/look-around';
 import { handleCreateEncounter } from './lib/create-encounter';
+import {
+  handleDescribeBuilding,
+  handleEnterBuilding
+} from './lib/enter-building';
 // import {
 //   handleEnterBuilding,
 //   handleInitLocationSitePage
@@ -38,5 +42,7 @@ game.on(NogEvent.CONNECTED, () => {
 });
 
 game.on(NogEvent.LOOK_AROUND, handleLookAround(game));
+game.on(NogEvent.ENTER_BUILDING, handleEnterBuilding(game));
+game.on(NogEvent.DESCRIBE_BUILDING, handleDescribeBuilding(game));
 
 game.on(NogEvent.CREATE_ENCOUNTER, handleCreateEncounter(game));

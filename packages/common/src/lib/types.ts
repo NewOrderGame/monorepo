@@ -38,6 +38,8 @@ export type Character = {
   page: NogPage;
   stats: CharacterStats;
   buildingId: number | null;
+  cell: AxialHex | null;
+  exit: GeoCoordinates | null;
 };
 
 export type Encounter = {

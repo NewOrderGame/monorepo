@@ -43,6 +43,15 @@ describe('RoomView', () => {
     ).toBeTruthy();
   });
 
+  it('offers enter while you are only looking', () => {
+    const onEnter = jest.fn();
+    render(<RoomView room={room} onLeave={jest.fn()} onEnter={onEnter} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
+
+    expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+
   it('does not step through a wall', () => {
     render(<RoomView room={room} onLeave={jest.fn()} />);
 

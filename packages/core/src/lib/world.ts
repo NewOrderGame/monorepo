@@ -246,6 +246,13 @@ export const handleInitWorldPage =
       return;
     }
 
+    if (character.buildingId) {
+      socket.emit(NogEvent.REDIRECT, {
+        page: NogPage.BUILDING
+      });
+      return;
+    }
+
     if (character.page === NogPage.WORLD) {
       let characterAtWorld = characterAtWorldStore.get(character.characterId);
       if (!characterAtWorld) {

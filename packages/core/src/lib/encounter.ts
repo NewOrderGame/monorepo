@@ -26,6 +26,7 @@ import {
 } from './store/encounter-socket-store';
 import { nanoid } from 'nanoid';
 import { forgetEncounterSpeech, readEncounterSpeech } from './encounter-log';
+import { handleDescribeBuilding, handleEnterBuildingCommit } from './building';
 
 export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   const isEncounterService =
@@ -51,6 +52,16 @@ export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
         .emit(NogEvent.LOOK_AROUND_COMMIT, payload);
       logger.info({ characterId: payload.characterId }, 'Look around');
     }
+  );
+
+  encounterSocket.on(
+    NogEvent.ENTER_BUILDING_COMMIT,
+    handleEnterBuildingCommit(encounterSocket.nsp)
+  );
+
+  encounterSocket.on(
+    NogEvent.DESCRIBE_BUILDING,
+    handleDescribeBuilding(encounterSocket.nsp)
   );
 
   // encounterSocket.on(

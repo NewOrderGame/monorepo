@@ -15,5 +15,6 @@ Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 | [0009](0009-hexes-inside-meters-outside.md)  | accepted | Hexes inside, meters outside                   |
 | [0010](0010-street-look-is-a-reading.md)     | accepted | A street look is a reading                     |
 | [0011](0011-door-comes-from-osm.md)          | accepted | The door comes from OSM                        |
+| [0012](0012-entering-leaves-the-street.md)   | accepted | Entering a building leaves the street          |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.

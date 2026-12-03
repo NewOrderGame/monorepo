@@ -27,6 +27,8 @@ export const createCharacter = ({
     connected: true,
     encounterId: null,
     buildingId: null,
+    cell: null,
+    exit: null,
     encounterEndTime: null,
     page: NogPage.WORLD,
     stats

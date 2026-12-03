@@ -19,6 +19,8 @@ An encounter is a meeting. A building is a place. They both use hexes, and they 
 
 Look around on the street is a reading, not a scene. [ADR 0010](../adr/0010-street-look-is-a-reading.md). The encounter hex scene is still later. God may later phrase that reading. This plan does not call a model.
 
+Enter leaves the street. It does not open a meeting. [ADR 0012](../adr/0012-entering-leaves-the-street.md).
+
 ## Speech
 
 There is still no global channel. The world accepts a request to speak, then decides who hears it.

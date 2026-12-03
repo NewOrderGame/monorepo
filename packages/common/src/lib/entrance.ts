@@ -1,8 +1,19 @@
-import { getDistance, getGreatCircleBearing } from 'geolib';
-import { OsmEntrance, WayOverpassElement } from './types';
+import {
+  computeDestinationPoint,
+  getDistance,
+  getGreatCircleBearing,
+  isPointInPolygon
+} from 'geolib';
+import {
+  AxialHex,
+  GeoCoordinates,
+  OsmEntrance,
+  WayOverpassElement
+} from './types';
 import OverpassUtils from './utils/overpass-utils';
 
 export const ENTRANCE_ON_WALL_M = 4;
+export const DOORSTEP_M = 3;
 
 const RANK: Record<string, number> = {
   main: 0,
@@ -79,4 +90,50 @@ export const chooseEntrance = (
         a.entrance.lon - b.entrance.lon
     );
   return eligible[0]?.entrance ?? null;
+};
+
+const ringPoints = (way: WayOverpassElement) => {
+  const ring = way.geometry;
+  if (ring.length > 1) {
+    const first = ring[0];
+    const last = ring[ring.length - 1];
+    if (first.lat === last.lat && first.lon === last.lon) {
+      return ring.slice(0, -1);
+    }
+  }
+  return ring;
+};
+
+// A few meters outside the door, on the side away from the building's middle.
+export const streetBesideDoor = (
+  way: WayOverpassElement,
+  door: AxialHex
+): GeoCoordinates | null => {
+  const onWall = OverpassUtils.unprojectFromFacade(way, door);
+  const points = ringPoints(way);
+  if (!onWall || points.length === 0) {
+    return null;
+  }
+  const centroid = {
+    latitude: points.reduce((sum, point) => sum + point.lat, 0) / points.length,
+    longitude: points.reduce((sum, point) => sum + point.lon, 0) / points.length
+  };
+  const wall = { latitude: onWall.lat, longitude: onWall.lon };
+  const bearing = getGreatCircleBearing(centroid, wall);
+  const fromMiddle = getDistance(centroid, wall);
+  for (let step = 1; step <= 6; step += 1) {
+    const destination = computeDestinationPoint(
+      centroid,
+      fromMiddle + DOORSTEP_M * step,
+      bearing
+    );
+    const outside = {
+      lat: destination.latitude,
+      lng: destination.longitude
+    };
+    if (!isPointInPolygon(outside, way.geometry)) {
+      return outside;
+    }
+  }
+  return null;
 };

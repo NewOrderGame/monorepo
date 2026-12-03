@@ -54,12 +54,16 @@ const placeHex = (cell: RoomCell, maxY: number) => {
 
 export const RoomView = ({
   room,
-  onLeave
+  onLeave,
+  onEnter,
+  stand
 }: {
   room: RoomSight;
   onLeave: () => void;
+  onEnter?: () => void;
+  stand?: { x: number; y: number } | null;
 }) => {
-  const [here, setHere] = useState(room.door);
+  const [here, setHere] = useState(stand ?? room.door);
 
   const step = (cell: RoomCell) => {
     if (!here || !passable(cell.element)) {
@@ -104,9 +108,16 @@ export const RoomView = ({
     <Frame>
       <Bar ref={barRef}>
         <Title>Inside</Title>
-        <button type="button" onClick={onLeave}>
-          Leave
-        </button>
+        <Actions>
+          {onEnter ? (
+            <button type="button" onClick={onEnter}>
+              Enter
+            </button>
+          ) : null}
+          <button type="button" onClick={onLeave}>
+            Leave
+          </button>
+        </Actions>
       </Bar>
       <Board
         style={{
@@ -164,6 +175,11 @@ const Bar = styled.div`
   align-items: center;
   gap: 1rem;
   padding: 8px;
+`;
+
+const Actions = styled.div`
+  display: flex;
+  gap: 8px;
 `;
 
 const Title = styled.h1`

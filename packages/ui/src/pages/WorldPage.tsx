@@ -40,7 +40,16 @@ export const WorldPage = () => {
         street
       />
       {looked.room ? (
-        <RoomView room={looked.room} onLeave={looked.clear} />
+        <RoomView
+          room={looked.room}
+          onLeave={looked.clear}
+          onEnter={() => {
+            connection.gameSocket.emit(
+              NogEvent.ENTER_BUILDING,
+              looked.room?.buildingId
+            );
+          }}
+        />
       ) : null}
       {looked.street ? (
         <StreetView lines={looked.street} onLeave={looked.clear} />
@@ -79,9 +88,17 @@ const useLookAround = (connection: Connection) => {
       setStreet(null);
       setNote('You cannot look around right now.');
     };
+    const onEnterFailed = (payload: { room?: RoomSight | null }) => {
+      if (payload?.room) {
+        return;
+      }
+      setNote('You cannot enter from here.');
+    };
     connection.gameSocket.on(NogEvent.LOOK_AROUND_COMMIT, onLook);
+    connection.gameSocket.on(NogEvent.ENTER_BUILDING_COMMIT, onEnterFailed);
     return () => {
       connection.gameSocket.off(NogEvent.LOOK_AROUND_COMMIT, onLook);
+      connection.gameSocket.off(NogEvent.ENTER_BUILDING_COMMIT, onEnterFailed);
     };
   }, [connection]);
 
@@ -139,9 +156,9 @@ const useResize = (
 
 const Miss = styled.p`
   position: fixed;
-  z-index: 1000;
+  z-index: 1001;
   left: 50%;
-  top: 4rem;
+  top: 0.5rem;
   transform: translateX(-50%);
   margin: 0;
   padding: 8px 12px;

@@ -2,7 +2,8 @@ export enum NogPage {
   ROOT = '',
   CHARACTER = 'character',
   WORLD = 'world',
-  ENCOUNTER = 'encounter'
+  ENCOUNTER = 'encounter',
+  BUILDING = 'building'
 }
 
 export enum NogNamespace {
@@ -21,6 +22,7 @@ export enum NogEvent {
 
   INIT_ENCOUNTER_PAGE = 'init-encounter-page',
   INIT_WORLD_PAGE = 'init-world-page',
+  INIT_BUILDING_PAGE = 'init-building-page',
 
   CREATE_CHARACTER = 'create-character',
   MOVE_CHARACTER_AT_WORLD = 'move-character-at-world',
@@ -28,6 +30,8 @@ export enum NogEvent {
   CHARACTERS_IN_SIGHT = 'characters-in-sight',
 
   EXIT_ENCOUNTER = 'exit-encounter',
+  EXIT_BUILDING = 'exit-building',
+  DESCRIBE_BUILDING = 'describe-building',
 
   ENTER_BUILDING = 'enter-building',
   ENTER_BUILDING_COMMIT = 'enter-building-commit',

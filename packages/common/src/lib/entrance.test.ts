@@ -1,3 +1,5 @@
+import { getDistance, isPointInPolygon } from 'geolib';
+import { streetBesideDoor } from './entrance';
 import { describeRoom } from './indoor-hex-map';
 import { WayOverpassElement } from './types';
 
@@ -78,5 +80,19 @@ describe('an OSM entrance', () => {
 
     expect(far?.door).toEqual(plain?.door);
     expect(service?.door).toEqual(plain?.door);
+  });
+
+  it('steps outside beside the door', () => {
+    const door = describeRoom(hotel)?.door;
+    const outside = door && streetBesideDoor(hotel, door);
+
+    expect(outside).not.toBeNull();
+    expect(isPointInPolygon(outside!, hotel.geometry)).toBe(false);
+    expect(
+      getDistance(
+        { latitude: outside!.lat, longitude: outside!.lng },
+        { latitude: hotel.geometry[0].lat, longitude: hotel.geometry[0].lon }
+      )
+    ).toBeLessThan(40);
   });
 });
