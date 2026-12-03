@@ -29,13 +29,13 @@ There is still no global channel. The world accepts a request to speak, then dec
 | ------- | -------------------------------------- | -------------------------------------------------------------- |
 | Whisper | No                                     | A couple of hexes. Walls block.                                |
 | Talk    | No                                     | The place, with the size rule below.                           |
-| Shout   | Yes. Everyone who can see the speaker. | The whole place, and everyone outside who can see the speaker. |
+| Shout   | Yes. Everyone who can see the speaker. | The whole place, and everyone outside who can see the building. [ADR 0015](../adr/0015-speech-inside-a-building.md). |
 
 On the world map the only button that does anything is Shout. Whisper and Say wait until you are in an encounter or a building.
 
 ## Giant buildings
 
-Talk does not fill a factory or a station. If the footprint's longest side is 40 m or less, talk fills that floor and walls still block. If it is longer, talk reaches 12 hexes through passable hexes, and walls block. Shout ignores interior walls, fills the floor, and reaches people outside who can see the speaker.
+Talk does not fill a factory or a station. If the footprint's longest side is 40 m or less, talk fills that floor and walls still block. If it is longer, talk reaches 12 hexes through passable hexes, and walls block. Shout ignores interior walls, fills the floor, and reaches people outside who can see the building ([ADR 0015](../adr/0015-speech-inside-a-building.md)).
 
 40 m and 12 hexes are the numbers to confirm. Room splitting can replace the cap later. Until a floor is split, the cap is the whole rule.
 

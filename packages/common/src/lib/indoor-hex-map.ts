@@ -137,6 +137,73 @@ export const stepInside = (
   return { x: to.x, y: to.y };
 };
 
+const NEIGHBORS = [
+  { x: -1, y: -1 },
+  { x: 0, y: -1 },
+  { x: 1, y: 0 },
+  { x: 1, y: 1 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 }
+];
+
+// Cells to visit after `from`, not including it. Empty when there is no way.
+export const findIndoorPath = (
+  room: RoomSight,
+  from: AxialHex | null,
+  to: AxialHex
+): AxialHex[] => {
+  if (!from) {
+    return [];
+  }
+  if (from.x === to.x && from.y === to.y) {
+    return [];
+  }
+  const open = new Set(
+    room.cells
+      .filter(
+        (cell) =>
+          cell.element === CellElement.FLOOR ||
+          cell.element === CellElement.GATEWAY
+      )
+      .map((cell) => `${cell.x},${cell.y}`)
+  );
+  const goal = `${to.x},${to.y}`;
+  if (!open.has(goal)) {
+    return [];
+  }
+  const cameFrom = new Map<string, AxialHex | null>();
+  const queue: AxialHex[] = [from];
+  cameFrom.set(`${from.x},${from.y}`, null);
+  let head = 0;
+  while (head < queue.length) {
+    const current = queue[head];
+    head += 1;
+    if (current.x === to.x && current.y === to.y) {
+      break;
+    }
+    NEIGHBORS.forEach((step) => {
+      const next = { x: current.x + step.x, y: current.y + step.y };
+      const key = `${next.x},${next.y}`;
+      if (cameFrom.has(key) || !open.has(key)) {
+        return;
+      }
+      cameFrom.set(key, current);
+      queue.push(next);
+    });
+  }
+  if (!cameFrom.has(goal)) {
+    return [];
+  }
+  const path: AxialHex[] = [];
+  let cursor: AxialHex | null = to;
+  while (cursor && !(cursor.x === from.x && cursor.y === from.y)) {
+    path.push(cursor);
+    cursor = cameFrom.get(`${cursor.x},${cursor.y}`) ?? null;
+  }
+  path.reverse();
+  return path;
+};
+
 export const describeRoom = (
   way: WayOverpassElement,
   entrances: OsmEntrance[] = []

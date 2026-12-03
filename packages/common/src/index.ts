@@ -37,6 +37,9 @@ export * from './lib/street-sight';
 // Doors
 export * from './lib/entrance';
 
+// Hearing inside a building
+export * from './lib/building-speech';
+
 // Footprint hexes
 export * from './lib/hexagonal';
 export * from './lib/hexagonal-map';

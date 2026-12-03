@@ -26,8 +26,10 @@ import {
   releaseMissedEncounter
 } from './encounter';
 import { considerBot } from './npc';
+import { advanceIndoorSteps } from './building';
 
 const doNextTick = (gameNamespace: Namespace) => {
+  advanceIndoorSteps(gameNamespace);
   considerBot();
   const charactersAtWorld: CharacterAtWorld[] = characterAtWorldStore.getAll();
   const encounters: Encounter[] = encounterStore.getAll();

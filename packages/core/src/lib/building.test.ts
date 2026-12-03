@@ -1,5 +1,11 @@
-import { NogPage } from '@newordergame/common';
-import { admitToBuilding, leaveBuilding, takeStep } from './building';
+import { AxialHex, NogPage } from '@newordergame/common';
+import {
+  admitToBuilding,
+  advanceIndoorSteps,
+  beginIndoorWalk,
+  leaveBuilding,
+  takeStep
+} from './building';
 import { createCharacter } from './character';
 import { createCharacterAtWorld } from './character-at-world';
 import { determinePage } from './determine-page';
@@ -88,5 +94,35 @@ describe('a building presence', () => {
     expect(moved?.cell).toEqual({ x: 1, y: 1 });
     expect(stale).toBeNull();
     expect(characterStore.get('walking')?.cell).toEqual({ x: 1, y: 1 });
+  });
+
+  it('walks the rest of a path on later ticks and drops it on leave', () => {
+    const character = createCharacter({
+      characterId: 'route',
+      nickname: 'Artemko',
+      stats
+    });
+    admitToBuilding(character, 10, { x: 1, y: 0 }, { lat: 1, lng: 2 });
+    const emitted: AxialHex[] = [];
+    const namespace = {
+      to: () => ({
+        emit: (_event: string, payload: { cell: AxialHex }) => {
+          emitted.push(payload.cell);
+        }
+      })
+    };
+
+    beginIndoorWalk(characterStore.get('route')!, { x: 1, y: 0 }, [
+      { x: 1, y: 1 },
+      { x: 2, y: 1 }
+    ]);
+    advanceIndoorSteps(namespace as never);
+
+    expect(characterStore.get('route')?.cell).toEqual({ x: 2, y: 1 });
+    expect(emitted).toEqual([{ x: 2, y: 1 }]);
+
+    leaveBuilding(characterStore.get('route')!);
+    advanceIndoorSteps(namespace as never);
+    expect(emitted).toHaveLength(1);
   });
 });

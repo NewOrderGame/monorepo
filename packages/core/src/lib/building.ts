@@ -2,6 +2,7 @@ import {
   AxialHex,
   Character,
   GeoCoordinates,
+  Hexagon,
   NogEvent,
   NogPage,
   RoomSight,
@@ -11,6 +12,116 @@ import { Namespace, Socket } from 'socket.io';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
 import { getEncounterSocket } from './store/encounter-socket-store';
+import { readBuildingSpeech } from './building-log';
+
+const routes = new Map<string, AxialHex[]>();
+
+type IndoorPlace = {
+  room: RoomSight;
+  ring: { lat: number; lon: number }[];
+};
+
+const places = new Map<number, IndoorPlace>();
+
+export const rememberIndoorPlace = (
+  buildingId: number,
+  room: RoomSight | null | undefined,
+  ring?: { lat: number; lon: number }[]
+) => {
+  if (!room) {
+    return;
+  }
+  const previous = places.get(buildingId);
+  places.set(buildingId, {
+    room,
+    ring: ring && ring.length ? ring : previous?.ring ?? []
+  });
+};
+
+export const indoorPlace = (buildingId: number) => places.get(buildingId);
+
+export const peopleInBuilding = (buildingId: number) => {
+  return characterStore.getAll().flatMap((character) => {
+    if (character.buildingId !== buildingId || !character.cell) {
+      return [];
+    }
+    return [
+      {
+        characterId: character.characterId,
+        nickname: character.nickname,
+        cell: character.cell
+      }
+    ];
+  });
+};
+
+export const publishBuilding = (
+  buildingId: number,
+  gameNamespace: Namespace
+) => {
+  const people = peopleInBuilding(buildingId);
+  people.forEach((person) => {
+    gameNamespace.to(person.characterId).emit(NogEvent.BUILDING_PRESENCE, {
+      people
+    });
+  });
+};
+
+export const clearIndoorRoute = (characterId: string) => {
+  routes.delete(characterId);
+};
+
+export const beginIndoorWalk = (
+  character: Character,
+  from: AxialHex,
+  path: AxialHex[]
+) => {
+  if (!path.length) {
+    clearIndoorRoute(character.characterId);
+    return null;
+  }
+  const [first, ...rest] = path;
+  const moved = takeStep(character, from, first);
+  if (!moved) {
+    return null;
+  }
+  if (rest.length) {
+    routes.set(character.characterId, rest);
+  } else {
+    clearIndoorRoute(character.characterId);
+  }
+  return moved;
+};
+
+export const advanceIndoorSteps = (gameNamespace: Namespace) => {
+  Array.from(routes.entries()).forEach(([characterId, path]) => {
+    const character = characterStore.get(characterId);
+    const next = path[0];
+    if (
+      !character?.cell ||
+      !next ||
+      Hexagon.axialDistance(character.cell, next) !== 1
+    ) {
+      clearIndoorRoute(characterId);
+      return;
+    }
+    const rest = path.slice(1);
+    if (rest.length) {
+      routes.set(characterId, rest);
+    } else {
+      clearIndoorRoute(characterId);
+    }
+    const moved = takeStep(character, character.cell, next);
+    if (!moved?.cell || moved.buildingId == null) {
+      clearIndoorRoute(characterId);
+      return;
+    }
+    publishBuilding(moved.buildingId, gameNamespace);
+    gameNamespace
+      .to(characterId)
+      .emit(NogEvent.STEP_BUILDING_COMMIT, { cell: moved.cell });
+  });
+};
 
 export const admitToBuilding = (
   character: Character,
@@ -42,6 +153,7 @@ export const leaveBuilding = (character: Character) => {
     exit: null,
     page: NogPage.WORLD
   };
+  clearIndoorRoute(character.characterId);
   characterStore.set(character.characterId, outside);
   return outside;
 };
@@ -79,6 +191,7 @@ export const handleEnterBuildingCommit =
     buildingId?: number;
     room?: RoomSight | null;
     exit?: GeoCoordinates | null;
+    ring?: { lat: number; lon: number }[];
   }) => {
     if (!payload?.characterId) {
       return;
@@ -100,7 +213,9 @@ export const handleEnterBuildingCommit =
       return;
     }
 
+    rememberIndoorPlace(payload.buildingId, payload.room, payload.ring);
     admitToBuilding(character, payload.buildingId, door, payload.exit);
+    publishBuilding(payload.buildingId, gameNamespace);
     gameNamespace.to(payload.characterId).emit(NogEvent.REDIRECT, {
       page: NogPage.BUILDING
     });
@@ -156,19 +271,20 @@ export const handleStepBuildingCommit =
     characterId?: string;
     buildingId?: number;
     from?: AxialHex;
-    cell?: AxialHex | null;
+    path?: AxialHex[];
   }) => {
-    if (!payload?.characterId || !payload.from || !payload.cell) {
+    if (!payload?.characterId || !payload.from || !payload.path?.length) {
       return;
     }
     const character = characterStore.get(payload.characterId);
     if (!character || character.buildingId !== payload.buildingId) {
       return;
     }
-    const moved = takeStep(character, payload.from, payload.cell);
-    if (!moved) {
+    const moved = beginIndoorWalk(character, payload.from, payload.path);
+    if (!moved?.cell || moved.buildingId == null) {
       return;
     }
+    publishBuilding(moved.buildingId, gameNamespace);
     gameNamespace
       .to(payload.characterId)
       .emit(NogEvent.STEP_BUILDING_COMMIT, { cell: moved.cell });
@@ -184,10 +300,12 @@ export const handleExitBuilding = (socket: Socket) => () => {
   if (!character) {
     return;
   }
+  const buildingId = character.buildingId;
   const outside = leaveBuilding(character);
-  if (!outside) {
+  if (!outside || buildingId == null) {
     return;
   }
+  publishBuilding(buildingId, socket.nsp);
   socket.emit(NogEvent.REDIRECT, { page: NogPage.WORLD });
   logger.info({ characterId: outside.characterId }, 'Left building');
 };
@@ -208,13 +326,26 @@ export const handleInitBuildingPage = (socket: Socket) => () => {
 
 export const handleDescribeBuilding =
   (gameNamespace: Namespace) =>
-  (payload: { characterId?: string; room?: RoomSight | null }) => {
+  (payload: {
+    characterId?: string;
+    room?: RoomSight | null;
+    ring?: { lat: number; lon: number }[];
+  }) => {
     if (!payload?.characterId) {
       return;
     }
     const character = characterStore.get(payload.characterId);
+    if (character?.buildingId && payload.room) {
+      rememberIndoorPlace(character.buildingId, payload.room, payload.ring);
+    }
     gameNamespace.to(payload.characterId).emit(NogEvent.INIT_BUILDING_PAGE, {
       room: payload.room ?? null,
-      cell: character?.cell ?? payload.room?.door ?? null
+      cell: character?.cell ?? payload.room?.door ?? null,
+      people: character?.buildingId
+        ? peopleInBuilding(character.buildingId)
+        : [],
+      lines: character?.buildingId
+        ? readBuildingSpeech(character.buildingId)
+        : []
     });
   };

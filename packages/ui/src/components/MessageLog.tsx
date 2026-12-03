@@ -26,12 +26,15 @@ const SAID: Record<SpeechMode, string> = {
 
 export type HeardLine = {
   id: number;
+  speakerId: string;
   speakerName: string;
   mode: SpeechMode;
   text: string;
   delivery: 'clear' | 'muffled';
   mine: boolean;
   encounterId?: string;
+  buildingId?: number;
+  street?: boolean;
 };
 
 export const MessageLog = ({
@@ -166,6 +169,12 @@ const written = (line: HeardLine): string => {
   if (line.encounterId && line.mode === 'shout') {
     return `${line.speakerName} shouts from the encounter: ${line.text}`;
   }
+  if (line.buildingId && line.mode === 'shout') {
+    return `${line.speakerName} shouts from the building: ${line.text}`;
+  }
+  if (line.street && line.mode === 'shout') {
+    return `${line.speakerName} shouts from the street: ${line.text}`;
+  }
   const verb = { whisper: 'whispers', talk: 'says', shout: 'shouts' }[
     line.mode
   ];
@@ -174,7 +183,7 @@ const written = (line: HeardLine): string => {
 
 const Overhead = styled.p<{ $mode: SpeechMode }>`
   position: fixed;
-  z-index: 550;
+  z-index: 1200;
   left: 50%;
   top: calc(50% - 32px);
   transform: translate(-50%, -100%);

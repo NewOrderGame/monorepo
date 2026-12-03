@@ -1,6 +1,10 @@
 import { computeDestinationPoint } from 'geolib';
 import { CharacterAtWorld, CharacterStats } from '@newordergame/common';
-import { whoHearsInMeeting, whoHearsOnStreet } from './speak';
+import {
+  whoHearsInMeeting,
+  whoHearsOnStreet,
+  whoHearsStreetShoutInside
+} from './speak';
 
 const stats = (sightRange: number) => {
   return {
@@ -66,5 +70,22 @@ describe('whoHearsOnStreet', () => {
     expect(
       whoHearsOnStreet(speaker, [speaker, listener, beyond], 'shout')
     ).toEqual([{ characterId: 'b', delivery: 'clear' }]);
+  });
+});
+
+describe('whoHearsStreetShoutInside', () => {
+  it('reaches someone inside when their sight gets to the shouter', () => {
+    const { origin, there } = metersAway(20);
+    const ring = [
+      { lat: origin.lat, lon: origin.lng },
+      { lat: origin.lat, lon: origin.lng + 0.0001 }
+    ];
+
+    expect(
+      whoHearsStreetShoutInside(there, [
+        { characterId: 'inside', sightRange: 40, ring },
+        { characterId: 'deaf', sightRange: 10, ring }
+      ])
+    ).toEqual([{ characterId: 'inside', delivery: 'clear' }]);
   });
 });

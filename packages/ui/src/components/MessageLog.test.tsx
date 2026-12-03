@@ -45,6 +45,7 @@ describe('MessageLog', () => {
     jest.useFakeTimers();
     const heard: HeardLine = {
       id: 1,
+      speakerId: 'me',
       speakerName: 'Me',
       mode: 'shout',
       text: 'hey',
@@ -89,6 +90,7 @@ describe('MessageLog', () => {
   it('writes a shout heard from a meeting', () => {
     const heard: HeardLine = {
       id: 2,
+      speakerId: 'raptorok',
       speakerName: 'raptorok',
       mode: 'shout',
       text: 'hey',
@@ -102,6 +104,24 @@ describe('MessageLog', () => {
 
     expect(
       screen.getByText('raptorok shouts from the encounter: hey')
+    ).toBeInTheDocument();
+  });
+
+  it('writes a shout heard from the street', () => {
+    const heard: HeardLine = {
+      id: 3,
+      speakerId: 'artemko',
+      speakerName: 'Artemko',
+      mode: 'shout',
+      text: 'hey',
+      delivery: 'clear',
+      mine: false,
+      street: true
+    };
+    render(<MessageLog lines={[heard]} overhead={null} onSpeak={jest.fn()} />);
+
+    expect(
+      screen.getByText('Artemko shouts from the street: hey')
     ).toBeInTheDocument();
   });
 

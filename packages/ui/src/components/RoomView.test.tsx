@@ -55,6 +55,67 @@ describe('RoomView', () => {
     ).toBeTruthy();
   });
 
+  it('shows a line above the person who said it', () => {
+    render(
+      <RoomView
+        room={room}
+        onLeave={jest.fn()}
+        selfId="me"
+        others={[
+          {
+            characterId: 'b',
+            nickname: 'Raptor',
+            cell: { x: 1, y: 1 }
+          }
+        ]}
+        spoken={[
+          { speakerId: 'me', mode: 'talk', text: 'hello' },
+          { speakerId: 'b', mode: 'whisper', text: 'quiet' }
+        ]}
+      />
+    );
+
+    const hello = screen.getByText('hello');
+    const quiet = screen.getByText('quiet');
+
+    expect(hello).toBeInTheDocument();
+    expect(quiet).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'gateway 1 0' }).parentElement
+    ).toContainElement(hello);
+    expect(
+      screen.getByRole('button', { name: 'floor 1 1' }).parentElement
+    ).toContainElement(quiet);
+  });
+
+  it('shows a shout from the street above the room', () => {
+    render(
+      <RoomView
+        room={room}
+        onLeave={jest.fn()}
+        selfId="me"
+        spoken={[
+          {
+            speakerId: 'street',
+            speakerName: 'Artemko',
+            mode: 'shout',
+            text: 'outside',
+            street: true
+          }
+        ]}
+      />
+    );
+
+    expect(
+      screen.getByText('Artemko shouts from the street: outside')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'gateway 1 0' }).parentElement
+    ).not.toContainElement(
+      screen.getByText('Artemko shouts from the street: outside')
+    );
+  });
+
   it('offers enter while you are only looking', () => {
     const onEnter = jest.fn();
     render(<RoomView room={room} onLeave={jest.fn()} onEnter={onEnter} />);
@@ -100,7 +161,7 @@ describe('RoomView', () => {
     render(<RoomView room={wide} onLeave={jest.fn()} />);
 
     const grid = screen.getByRole('button', { name: 'gateway 0 0' })
-      .parentElement as HTMLElement;
+      .parentElement?.parentElement as HTMLElement;
     const scale = Number(grid.style.transform.slice('scale('.length, -1));
     const naturalWidth = Number.parseFloat(grid.style.width);
 

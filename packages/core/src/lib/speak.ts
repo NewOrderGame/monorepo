@@ -7,12 +7,16 @@ import {
   NogEvent,
   NogPage,
   SpeechMode,
+  buildingInSight,
+  hearsInside,
   logger
 } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
 import encounterStore from './store/encounter-store';
 import { rememberEncounterSpeech } from './encounter-log';
+import { rememberBuildingSpeech } from './building-log';
+import { indoorPlace, peopleInBuilding } from './building';
 
 const SPEECH_MODES: SpeechMode[] = ['whisper', 'talk', 'shout'];
 const MAX_LINE = 200;
@@ -42,6 +46,24 @@ export const whoHearsOnStreet = (
     }
     const distance = getDistance(speaker.coordinates, listener.coordinates);
     if (distance > listener.stats.sightRange) {
+      return [];
+    }
+    return [{ characterId: listener.characterId, delivery: 'clear' as const }];
+  });
+};
+
+// Someone inside hears a street shout when their own sight reaches the
+// shouter, measured from the building they are standing in.
+export const whoHearsStreetShoutInside = (
+  shouter: { lat: number; lng: number },
+  indoors: {
+    characterId: string;
+    sightRange: number;
+    ring: { lat: number; lon: number }[];
+  }[]
+) => {
+  return indoors.flatMap((listener) => {
+    if (!buildingInSight(listener.ring, shouter, listener.sightRange)) {
       return [];
     }
     return [{ characterId: listener.characterId, delivery: 'clear' as const }];
@@ -125,6 +147,51 @@ export const handleSpeak = (
     return;
   }
 
+  if (
+    character.page === NogPage.BUILDING &&
+    character.buildingId != null &&
+    character.cell
+  ) {
+    const place = indoorPlace(character.buildingId);
+    rememberBuildingSpeech(character.buildingId, {
+      speakerId: character.characterId,
+      speakerName: character.nickname,
+      mode,
+      text: line
+    });
+    tell(character.characterId, 'clear');
+    if (place) {
+      peopleInBuilding(character.buildingId).forEach((person) => {
+        if (
+          person.characterId === character.characterId ||
+          !hearsInside(place.room, character.cell!, person.cell, mode)
+        ) {
+          return;
+        }
+        tell(person.characterId, 'clear');
+      });
+      if (mode === 'shout') {
+        characterAtWorldStore.getAll().forEach((listener) => {
+          if (
+            !buildingInSight(
+              place.ring,
+              listener.coordinates,
+              listener.stats.sightRange
+            )
+          ) {
+            return;
+          }
+          namespace.to(listener.characterId).emit(NogEvent.SPEECH, {
+            ...payload('clear'),
+            buildingId: character.buildingId
+          });
+        });
+      }
+    }
+    logger.info({ characterId, mode, place: 'building' }, 'Spoke');
+    return;
+  }
+
   const speaker = characterAtWorldStore.get(characterId);
   if (!speaker || mode !== 'shout') {
     return;
@@ -133,6 +200,28 @@ export const handleSpeak = (
   tell(speaker.characterId, 'clear');
   whoHearsOnStreet(speaker, characterAtWorldStore.getAll(), mode).forEach(
     (heard) => tell(heard.characterId, heard.delivery)
+  );
+  const indoors = characterStore.getAll().flatMap((listener) => {
+    if (listener.buildingId == null) {
+      return [];
+    }
+    const place = indoorPlace(listener.buildingId);
+    if (!place?.ring.length) {
+      return [];
+    }
+    return [
+      {
+        characterId: listener.characterId,
+        sightRange: listener.stats.sightRange,
+        ring: place.ring
+      }
+    ];
+  });
+  whoHearsStreetShoutInside(speaker.coordinates, indoors).forEach((heard) =>
+    namespace.to(heard.characterId).emit(NogEvent.SPEECH, {
+      ...payload(heard.delivery),
+      street: true
+    })
   );
 
   logger.info(

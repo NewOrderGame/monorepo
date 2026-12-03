@@ -45,18 +45,28 @@ const metersToSegment = (
   return Math.abs(fromStart * Math.sin(delta));
 };
 
+export const closestMeters = (
+  point: { lat: number; lon: number },
+  ring: { lat: number; lon: number }[]
+) => {
+  if (ring.length === 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  if (ring.length === 1) {
+    return getDistance(point, ring[0]);
+  }
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < ring.length - 1; index += 1) {
+    best = Math.min(best, metersToSegment(point, ring[index], ring[index + 1]));
+  }
+  return best;
+};
+
 const metersToOutline = (
   way: WayOverpassElement,
   point: { lat: number; lon: number }
 ) => {
-  let best = Number.POSITIVE_INFINITY;
-  for (let index = 0; index < way.geometry.length - 1; index += 1) {
-    best = Math.min(
-      best,
-      metersToSegment(point, way.geometry[index], way.geometry[index + 1])
-    );
-  }
-  return best;
+  return closestMeters(point, way.geometry);
 };
 
 // main, then yes, then staircase. Among one rank, the node closest to the

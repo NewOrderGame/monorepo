@@ -32,6 +32,7 @@ export enum NogEvent {
   EXIT_ENCOUNTER = 'exit-encounter',
   EXIT_BUILDING = 'exit-building',
   DESCRIBE_BUILDING = 'describe-building',
+  BUILDING_PRESENCE = 'building-presence',
 
   ENTER_BUILDING = 'enter-building',
   ENTER_BUILDING_COMMIT = 'enter-building-commit',

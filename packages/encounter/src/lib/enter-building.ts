@@ -5,20 +5,32 @@ import {
   RoomSight,
   Utils,
   describeRoom,
+  findIndoorPath,
   logger,
-  stepInside,
   streetBesideDoor
 } from '@newordergame/common';
 import { Socket } from 'socket.io-client';
 
-const rooms = new Map<number, RoomSight>();
-
-const rememberRoom = (buildingId: number, room: RoomSight) => {
-  rooms.set(buildingId, room);
+type CachedBuilding = {
+  room: RoomSight;
+  ring: { lat: number; lon: number }[];
 };
 
-const roomFor = async (buildingId: number) => {
-  const cached = rooms.get(buildingId);
+const buildings = new Map<number, CachedBuilding>();
+
+const rememberBuilding = (
+  buildingId: number,
+  way: { geometry: { lat: number; lon: number }[] },
+  room: RoomSight
+) => {
+  buildings.set(buildingId, {
+    room,
+    ring: way.geometry.map((point) => ({ lat: point.lat, lon: point.lon }))
+  });
+};
+
+const placeFor = async (buildingId: number) => {
+  const cached = buildings.get(buildingId);
   if (cached) {
     return cached;
   }
@@ -28,10 +40,11 @@ const roomFor = async (buildingId: number) => {
   }
   const entrances = await Utils.Overpass.getEntrancesNear(way);
   const room = describeRoom(way, entrances);
-  if (room) {
-    rememberRoom(buildingId, room);
+  if (!room) {
+    return null;
   }
-  return room;
+  rememberBuilding(buildingId, way, room);
+  return buildings.get(buildingId) ?? null;
 };
 
 const fail = (gameSocket: Socket, characterId: string) => {
@@ -65,18 +78,20 @@ export const handleEnterBuilding =
       const entrances = await Utils.Overpass.getEntrancesNear(way);
       const room = describeRoom(way, entrances);
       if (room) {
-        rememberRoom(buildingId, room);
+        rememberBuilding(buildingId, way, room);
       }
       const exit = room?.door ? streetBesideDoor(way, room.door) : null;
       if (!room?.door || !exit) {
         fail(gameSocket, characterId);
         return;
       }
+      const place = buildings.get(buildingId);
       gameSocket.emit(NogEvent.ENTER_BUILDING_COMMIT, {
         characterId,
         buildingId,
         room,
-        exit
+        exit,
+        ring: place?.ring ?? []
       });
       logger.info({ characterId, buildingId }, 'Door is open');
     } catch (error) {
@@ -95,8 +110,12 @@ export const handleDescribeBuilding =
     buildingId: number;
   }) => {
     try {
-      const room = await roomFor(buildingId);
-      gameSocket.emit(NogEvent.DESCRIBE_BUILDING, { characterId, room });
+      const place = await placeFor(buildingId);
+      gameSocket.emit(NogEvent.DESCRIBE_BUILDING, {
+        characterId,
+        room: place?.room ?? null,
+        ring: place?.ring ?? []
+      });
     } catch (error) {
       logger.error(
         { error, characterId, buildingId },
@@ -120,13 +139,13 @@ export const handleStepBuilding =
     to: AxialHex;
   }) => {
     try {
-      const room = await roomFor(buildingId);
-      const cell = room ? stepInside(room, from, to) : null;
+      const place = await placeFor(buildingId);
+      const path = place ? findIndoorPath(place.room, from, to) : [];
       gameSocket.emit(NogEvent.STEP_BUILDING_COMMIT, {
         characterId,
         buildingId,
         from,
-        cell
+        path
       });
     } catch (error) {
       logger.error({ error, characterId, buildingId }, 'Step inside failed');
@@ -134,7 +153,7 @@ export const handleStepBuilding =
         characterId,
         buildingId,
         from,
-        cell: null
+        path: []
       });
     }
   };

@@ -1,5 +1,5 @@
 import { CellElement } from './enums';
-import { stepInside } from './indoor-hex-map';
+import { findIndoorPath, stepInside } from './indoor-hex-map';
 import { RoomSight } from './indoor-hex-map';
 
 const room: RoomSight = {
@@ -12,7 +12,8 @@ const room: RoomSight = {
     { x: 1, y: 0, element: CellElement.GATEWAY },
     { x: 2, y: 0, element: CellElement.WALL },
     { x: 1, y: 1, element: CellElement.FLOOR },
-    { x: 2, y: 1, element: CellElement.FLOOR }
+    { x: 2, y: 1, element: CellElement.FLOOR },
+    { x: 2, y: 2, element: CellElement.FLOOR }
   ]
 };
 
@@ -32,5 +33,14 @@ describe('a step inside', () => {
     expect(stepInside(room, { x: 1, y: 0 }, { x: 0, y: 0 })).toBeNull();
     expect(stepInside(room, { x: 1, y: 0 }, { x: 5, y: 5 })).toBeNull();
     expect(stepInside(room, null, { x: 1, y: 1 })).toBeNull();
+  });
+
+  it('walks a path of floor cells and stops at a wall', () => {
+    expect(findIndoorPath(room, { x: 1, y: 0 }, { x: 2, y: 2 })).toEqual([
+      { x: 2, y: 1 },
+      { x: 2, y: 2 }
+    ]);
+    expect(findIndoorPath(room, { x: 1, y: 0 }, { x: 0, y: 0 })).toEqual([]);
+    expect(findIndoorPath(room, { x: 1, y: 0 }, { x: 1, y: 0 })).toEqual([]);
   });
 });

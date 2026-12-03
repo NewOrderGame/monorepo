@@ -5,7 +5,8 @@ import {
   CellElement,
   Hexagon,
   RoomCell,
-  RoomSight
+  RoomSight,
+  SpeechMode
 } from '@newordergame/common';
 
 const HEX = 18;
@@ -73,7 +74,10 @@ export const RoomView = ({
   onEnter,
   onStep,
   stand,
-  follow = false
+  follow = false,
+  others = [],
+  selfId,
+  spoken = []
 }: {
   room: RoomSight;
   onLeave: () => void;
@@ -81,6 +85,19 @@ export const RoomView = ({
   onStep?: (cell: { x: number; y: number }) => void;
   stand?: { x: number; y: number } | null;
   follow?: boolean;
+  selfId?: string;
+  others?: {
+    characterId: string;
+    nickname: string;
+    cell: { x: number; y: number };
+  }[];
+  spoken?: {
+    speakerId: string;
+    speakerName?: string;
+    mode: SpeechMode;
+    text: string;
+    street?: boolean;
+  }[];
 }) => {
   const [here, setHere] = useState(stand ?? room.door);
   const standX = stand?.x;
@@ -97,11 +114,14 @@ export const RoomView = ({
     if (!here || !passable(cell.element)) {
       return;
     }
-    if (Hexagon.axialDistance(here, cell) !== 1) {
+    if (here.x === cell.x && here.y === cell.y) {
       return;
     }
-    if (onStep) {
+    if (follow && onStep) {
       onStep({ x: cell.x, y: cell.y });
+      return;
+    }
+    if (Hexagon.axialDistance(here, cell) !== 1) {
       return;
     }
     setHere({ x: cell.x, y: cell.y });
@@ -169,6 +189,21 @@ export const RoomView = ({
     <Frame $follow={follow}>
       <Bar ref={barRef}>
         <Title>Inside</Title>
+        {spoken
+          .filter(
+            (line) =>
+              line.speakerId !== selfId &&
+              !others.some((person) => person.characterId === line.speakerId)
+          )
+          .map((line) => (
+            <FromStreet key={line.speakerId} $mode={line.mode}>
+              {line.street
+                ? `${line.speakerName ?? 'Someone'} shouts from the street: ${
+                    line.text
+                  }`
+                : line.text}
+            </FromStreet>
+          ))}
         <Actions>
           {onEnter ? (
             <button type="button" onClick={onEnter}>
@@ -206,21 +241,48 @@ export const RoomView = ({
         >
           {shown.map(({ cell, left, top }) => {
             const you = here?.x === cell.x && here?.y === cell.y;
+            const said = spoken.filter((line) => {
+              if (you && line.speakerId === selfId) {
+                return true;
+              }
+              return others.some(
+                (person) =>
+                  person.characterId === line.speakerId &&
+                  person.cell.x === cell.x &&
+                  person.cell.y === cell.y
+              );
+            });
             const spot =
               follow && here
                 ? followOffset(cell, here, maxY, view.width, view.height)
                 : { left, top };
             return (
-              <Cell
-                key={`${cell.x},${cell.y}`}
-                type="button"
-                $element={cell.element}
-                aria-label={`${cell.element} ${cell.x} ${cell.y}`}
-                style={spot}
-                onClick={() => step(cell)}
-              >
-                {you ? <You /> : null}
-              </Cell>
+              <Slot key={`${cell.x},${cell.y}`} style={spot}>
+                <Cell
+                  type="button"
+                  $element={cell.element}
+                  aria-label={`${cell.element} ${cell.x} ${cell.y}`}
+                  onClick={() => step(cell)}
+                >
+                  {you ? <You /> : null}
+                  {others
+                    .filter(
+                      (person) =>
+                        person.cell.x === cell.x && person.cell.y === cell.y
+                    )
+                    .map((person) => (
+                      <Them
+                        key={person.characterId}
+                        aria-label={person.nickname}
+                      />
+                    ))}
+                </Cell>
+                {said.map((line) => (
+                  <Bubble key={line.speakerId} $mode={line.mode}>
+                    {line.text}
+                  </Bubble>
+                ))}
+              </Slot>
             );
           })}
         </Grid>
@@ -265,6 +327,20 @@ const Title = styled.h1`
   font-size: 16px;
 `;
 
+const FromStreet = styled.p<{ $mode: SpeechMode }>`
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: ${(props) => (props.$mode === 'shout' ? '#e10600' : '#f4f1d8')};
+  font-weight: ${(props) => (props.$mode === 'shout' ? 700 : 400)};
+  opacity: ${(props) => (props.$mode === 'whisper' ? 0.35 : 1)};
+`;
+
 const Board = styled.div<{ $follow?: boolean }>`
   position: relative;
   overflow: hidden;
@@ -279,10 +355,17 @@ const Grid = styled.div<{ $follow?: boolean }>`
   transform-origin: top left;
 `;
 
-const Cell = styled.button<{ $element: RoomCell['element'] }>`
+const Slot = styled.div`
   position: absolute;
   width: ${HEX_WIDTH}px;
   height: ${HEX_HEIGHT}px;
+`;
+
+const Cell = styled.button<{ $element: RoomCell['element'] }>`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   clip-path: polygon(20% 0, 80% 0, 100% 50%, 80% 100%, 20% 100%, 0 50%);
@@ -293,6 +376,33 @@ const Cell = styled.button<{ $element: RoomCell['element'] }>`
       ? '#e10600'
       : '#c4b483'};
   cursor: pointer;
+`;
+
+const Bubble = styled.span<{ $mode: SpeechMode }>`
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 10rem;
+  pointer-events: none;
+  text-align: center;
+  font-family: 'Courier New', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  color: ${(props) => (props.$mode === 'shout' ? '#e10600' : '#f4f1d8')};
+  font-weight: ${(props) => (props.$mode === 'shout' ? 700 : 400)};
+  opacity: ${(props) => (props.$mode === 'whisper' ? 0.35 : 1)};
+`;
+
+const Them = styled.span`
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: ${(HEX_HEIGHT - 8) / 2}px auto 0;
+  border-radius: 50%;
+  background: #f4f1d8;
 `;
 
 const You = styled.span`
