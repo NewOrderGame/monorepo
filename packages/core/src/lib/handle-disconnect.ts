@@ -4,6 +4,7 @@ import { logger } from '@newordergame/common';
 import characterAtWorldStore from './store/character-at-world-store';
 import { setEncounterSocket } from './store/encounter-socket-store';
 import { setNpcSocket } from './store/npc-socket-store';
+import { dropDoorApproach } from './building';
 
 export const handleDisconnect = async (
   socket: Socket,
@@ -39,6 +40,7 @@ export const handleDisconnect = async (
   }
 
   if (characterAtWorld) {
+    dropDoorApproach(characterAtWorld.characterId);
     characterAtWorldStore.delete(characterAtWorld.characterId);
   }
 

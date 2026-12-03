@@ -115,6 +115,17 @@ export type RoomSight = {
   cells: RoomCell[];
 };
 
+// The door cell and one step beside it. Farther than that is still inside.
+export const standsBesideDoor = (
+  cell: AxialHex | null,
+  door: AxialHex | null
+) => {
+  if (!cell || !door) {
+    return false;
+  }
+  return Hexagon.axialDistance(cell, door) <= 1;
+};
+
 export const stepInside = (
   room: RoomSight,
   from: AxialHex | null,

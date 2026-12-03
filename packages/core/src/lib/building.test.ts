@@ -1,10 +1,14 @@
-import { AxialHex, NogPage } from '@newordergame/common';
+import { AxialHex } from '@newordergame/common';
+import { NogEvent, NogPage } from '@newordergame/common';
 import {
   admitToBuilding,
   advanceIndoorSteps,
+  approachDoor,
   beginIndoorWalk,
+  dropDoorApproach,
   leaveBuilding,
-  takeStep
+  takeStep,
+  tryAdmitApproaching
 } from './building';
 import { createCharacter } from './character';
 import { createCharacterAtWorld } from './character-at-world';
@@ -56,7 +60,10 @@ describe('a building presence', () => {
     const exit = { lat: 46.481, lng: 30.741 };
     admitToBuilding(character, 10, { x: 1, y: 1 }, exit);
 
-    const outside = leaveBuilding(characterStore.get('leaving')!);
+    const outside = leaveBuilding(characterStore.get('leaving')!, {
+      x: 1,
+      y: 1
+    });
 
     expect(outside?.page).toBe(NogPage.WORLD);
     expect(outside?.coordinates).toEqual(exit);
@@ -64,6 +71,24 @@ describe('a building presence', () => {
     expect(outside?.cell).toBeNull();
     expect(characterAtWorldStore.get('leaving')).toBeUndefined();
     expect(determinePage(outside!)).toBe(NogPage.WORLD);
+  });
+
+  it('stays inside when the cell is not beside the door', () => {
+    const character = createCharacter({
+      characterId: 'far',
+      nickname: 'Artemko',
+      stats
+    });
+    admitToBuilding(character, 10, { x: 1, y: 0 }, { lat: 1, lng: 2 });
+    const indoors = characterStore.get('far')!;
+    indoors.cell = { x: 4, y: 4 };
+    characterStore.set('far', indoors);
+
+    expect(
+      leaveBuilding(characterStore.get('far')!, { x: 1, y: 0 })
+    ).toBeNull();
+    expect(characterStore.get('far')?.page).toBe(NogPage.BUILDING);
+    expect(characterStore.get('far')?.cell).toEqual({ x: 4, y: 4 });
   });
 
   it('records a step and ignores one that did not start from the current cell', () => {
@@ -106,8 +131,10 @@ describe('a building presence', () => {
     const emitted: AxialHex[] = [];
     const namespace = {
       to: () => ({
-        emit: (_event: string, payload: { cell: AxialHex }) => {
-          emitted.push(payload.cell);
+        emit: (_event: string, payload: { cell?: AxialHex }) => {
+          if (payload.cell) {
+            emitted.push(payload.cell);
+          }
         }
       })
     };
@@ -121,8 +148,80 @@ describe('a building presence', () => {
     expect(characterStore.get('route')?.cell).toEqual({ x: 2, y: 1 });
     expect(emitted).toEqual([{ x: 2, y: 1 }]);
 
-    leaveBuilding(characterStore.get('route')!);
+    leaveBuilding(characterStore.get('route')!, { x: 1, y: 0 });
     advanceIndoorSteps(namespace as never);
     expect(emitted).toHaveLength(1);
+  });
+
+  it('opens the room only when the walk reaches the door', () => {
+    const character = createCharacter({
+      characterId: 'approaching',
+      nickname: 'Artemko',
+      stats
+    });
+    const here = { lat: 46.48, lng: 30.74 };
+    const exit = { lat: 46.49, lng: 30.75 };
+    character.coordinates = here;
+    characterStore.set(character.characterId, { ...character });
+    characterAtWorldStore.set(
+      character.characterId,
+      createCharacterAtWorld({ character })
+    );
+    approachDoor(character.characterId, {
+      buildingId: 12,
+      door: { x: 3, y: 4 },
+      exit
+    });
+    const events: string[] = [];
+    const namespace = {
+      to: () => ({
+        emit: (event: string) => {
+          events.push(event);
+        }
+      })
+    };
+
+    tryAdmitApproaching(character.characterId, namespace as never);
+
+    expect(characterStore.get('approaching')?.page).toBe(NogPage.WORLD);
+    expect(events).toEqual([]);
+
+    const atWorld = characterAtWorldStore.get('approaching')!;
+    characterAtWorldStore.set(character.characterId, {
+      ...atWorld,
+      coordinates: exit
+    });
+    tryAdmitApproaching(character.characterId, namespace as never);
+
+    expect(characterStore.get('approaching')?.page).toBe(NogPage.BUILDING);
+    expect(characterStore.get('approaching')?.cell).toEqual({ x: 3, y: 4 });
+    expect(events).toContain(NogEvent.REDIRECT);
+  });
+
+  it('forgets the door when the walk is cancelled', () => {
+    const character = createCharacter({
+      characterId: 'turned',
+      nickname: 'Artemko',
+      stats
+    });
+    const exit = { lat: 46.49, lng: 30.75 };
+    character.coordinates = exit;
+    characterStore.set(character.characterId, { ...character });
+    characterAtWorldStore.set(
+      character.characterId,
+      createCharacterAtWorld({ character })
+    );
+    approachDoor(character.characterId, {
+      buildingId: 12,
+      door: { x: 1, y: 0 },
+      exit
+    });
+    dropDoorApproach(character.characterId);
+
+    tryAdmitApproaching(character.characterId, {
+      to: () => ({ emit: jest.fn() })
+    } as never);
+
+    expect(characterStore.get('turned')?.page).toBe(NogPage.WORLD);
   });
 });

@@ -77,7 +77,8 @@ export const RoomView = ({
   follow = false,
   others = [],
   selfId,
-  spoken = []
+  spoken = [],
+  canLeave = true
 }: {
   room: RoomSight;
   onLeave: () => void;
@@ -98,6 +99,7 @@ export const RoomView = ({
     text: string;
     street?: boolean;
   }[];
+  canLeave?: boolean;
 }) => {
   const [here, setHere] = useState(stand ?? room.door);
   const standX = stand?.x;
@@ -210,9 +212,11 @@ export const RoomView = ({
               Enter
             </button>
           ) : null}
-          <button type="button" onClick={onLeave}>
-            Leave
-          </button>
+          {canLeave ? (
+            <button type="button" onClick={onLeave}>
+              Leave
+            </button>
+          ) : null}
         </Actions>
       </Bar>
       <Board

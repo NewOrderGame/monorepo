@@ -18,6 +18,7 @@ import { DISTANCE_ACCURACY, TICK_PER_SECOND } from './constants';
 import { areEnemies } from './character';
 import encounterStore from './store/encounter-store';
 import { createCharacterAtWorld } from './character-at-world';
+import { dropDoorApproach } from './building';
 
 export const moveCharacter = (characterId: NogCharacterId) => {
   const characterAtWorld = characterAtWorldStore.get(characterId);
@@ -295,6 +296,7 @@ export const handleMoveCharacterAtWorld = (
     return;
   }
 
+  dropDoorApproach(character.characterId);
   logger.info(
     {
       nickname: character.nickname,

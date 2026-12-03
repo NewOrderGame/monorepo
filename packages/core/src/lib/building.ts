@@ -1,13 +1,16 @@
 import {
   AxialHex,
   Character,
+  CharacterAtWorld,
   GeoCoordinates,
   Hexagon,
   NogEvent,
   NogPage,
   RoomSight,
-  logger
+  logger,
+  standsBesideDoor
 } from '@newordergame/common';
+import { getDistance } from 'geolib';
 import { Namespace, Socket } from 'socket.io';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
@@ -15,6 +18,36 @@ import { getEncounterSocket } from './store/encounter-socket-store';
 import { readBuildingSpeech } from './building-log';
 
 const routes = new Map<string, AxialHex[]>();
+
+const DOOR_ARRIVAL_M = 2;
+
+type DoorApproach = {
+  buildingId: number;
+  door: AxialHex;
+  exit: GeoCoordinates;
+};
+
+const approaches = new Map<string, DoorApproach>();
+
+export const approachDoor = (characterId: string, approach: DoorApproach) => {
+  approaches.set(characterId, approach);
+};
+
+export const dropDoorApproach = (characterId: string) => {
+  approaches.delete(characterId);
+};
+
+const completeDoorApproach = (
+  characterId: string,
+  here: GeoCoordinates
+): DoorApproach | null => {
+  const approach = approaches.get(characterId);
+  if (!approach || getDistance(here, approach.exit) > DOOR_ARRIVAL_M) {
+    return null;
+  }
+  approaches.delete(characterId);
+  return approach;
+};
 
 type IndoorPlace = {
   room: RoomSight;
@@ -141,8 +174,12 @@ export const admitToBuilding = (
   return indoors;
 };
 
-export const leaveBuilding = (character: Character) => {
-  if (character.buildingId == null || !character.exit) {
+export const leaveBuilding = (character: Character, door: AxialHex | null) => {
+  if (
+    character.buildingId == null ||
+    !character.exit ||
+    !standsBesideDoor(character.cell, door)
+  ) {
     return null;
   }
   const outside: Character = {
@@ -214,16 +251,63 @@ export const handleEnterBuildingCommit =
     }
 
     rememberIndoorPlace(payload.buildingId, payload.room, payload.ring);
-    admitToBuilding(character, payload.buildingId, door, payload.exit);
-    publishBuilding(payload.buildingId, gameNamespace);
-    gameNamespace.to(payload.characterId).emit(NogEvent.REDIRECT, {
-      page: NogPage.BUILDING
+    approachDoor(payload.characterId, {
+      buildingId: payload.buildingId,
+      door,
+      exit: payload.exit
     });
+    if (getDistance(atWorld.coordinates, payload.exit) <= DOOR_ARRIVAL_M) {
+      tryAdmitApproaching(payload.characterId, gameNamespace);
+      return;
+    }
+    walkTowardDoor(gameNamespace, atWorld, payload.exit);
     logger.info(
       { characterId: payload.characterId, buildingId: payload.buildingId },
-      'Entered building'
+      'Walking to the door'
     );
   };
+
+const walkTowardDoor = (
+  namespace: Namespace,
+  atWorld: CharacterAtWorld,
+  exit: GeoCoordinates
+) => {
+  const distance = getDistance(atWorld.coordinates, exit);
+  characterAtWorldStore.set(atWorld.characterId, {
+    ...atWorld,
+    movesTo: exit
+  });
+  namespace.to(atWorld.characterId).emit(NogEvent.MOVE_CHARACTER_AT_WORLD, {
+    coordinates: exit,
+    duration: distance / atWorld.stats.speed,
+    distance
+  });
+};
+
+export const tryAdmitApproaching = (
+  characterId: string,
+  namespace: Namespace
+) => {
+  const atWorld = characterAtWorldStore.get(characterId);
+  const character = characterStore.get(characterId);
+  if (!atWorld || !character) {
+    dropDoorApproach(characterId);
+    return;
+  }
+  const approach = completeDoorApproach(characterId, atWorld.coordinates);
+  if (!approach) {
+    return;
+  }
+  admitToBuilding(character, approach.buildingId, approach.door, approach.exit);
+  publishBuilding(approach.buildingId, namespace);
+  namespace.to(characterId).emit(NogEvent.REDIRECT, {
+    page: NogPage.BUILDING
+  });
+  logger.info(
+    { characterId, buildingId: approach.buildingId },
+    'Entered building'
+  );
+};
 
 export const takeStep = (
   character: Character,
@@ -301,7 +385,9 @@ export const handleExitBuilding = (socket: Socket) => () => {
     return;
   }
   const buildingId = character.buildingId;
-  const outside = leaveBuilding(character);
+  const door =
+    buildingId == null ? null : indoorPlace(buildingId)?.room.door ?? null;
+  const outside = leaveBuilding(character, door);
   if (!outside || buildingId == null) {
     return;
   }

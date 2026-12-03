@@ -1,7 +1,12 @@
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { AxialHex, NogEvent, RoomSight } from '@newordergame/common';
+import {
+  AxialHex,
+  NogEvent,
+  RoomSight,
+  standsBesideDoor
+} from '@newordergame/common';
 import { Content } from '../components/Content';
 import { Loader } from '../components/Loader';
 import { MessageLog } from '../components/MessageLog';
@@ -50,6 +55,7 @@ export const BuildingPage = () => {
         selfId={self}
         spoken={speech.spoken}
         onLeave={leave}
+        canLeave={standsBesideDoor(inside.cell, inside.room.door)}
         onStep={(cell) => {
           connection.gameSocket.emit(NogEvent.STEP_BUILDING, cell);
         }}

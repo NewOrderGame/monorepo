@@ -27,6 +27,7 @@ import {
 import { nanoid } from 'nanoid';
 import { forgetEncounterSpeech, readEncounterSpeech } from './encounter-log';
 import {
+  dropDoorApproach,
   handleDescribeBuilding,
   handleEnterBuildingCommit,
   handleStepBuildingCommit
@@ -430,6 +431,7 @@ export const handleCharacterJoinEncounter = (
     encounterStore.set(encounterId, encounter);
 
     characterAtWorldStore.delete(characterAtWorld.characterId);
+    dropDoorApproach(characterAtWorld.characterId);
 
     gameNamespace
       .to(characterAtWorld.characterId)

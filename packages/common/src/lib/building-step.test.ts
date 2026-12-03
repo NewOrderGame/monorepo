@@ -1,5 +1,5 @@
 import { CellElement } from './enums';
-import { findIndoorPath, stepInside } from './indoor-hex-map';
+import { findIndoorPath, standsBesideDoor, stepInside } from './indoor-hex-map';
 import { RoomSight } from './indoor-hex-map';
 
 const room: RoomSight = {
@@ -16,6 +16,15 @@ const room: RoomSight = {
     { x: 2, y: 2, element: CellElement.FLOOR }
   ]
 };
+
+describe('the door', () => {
+  it('is beside the exit on the door and on a neighbor', () => {
+    expect(standsBesideDoor({ x: 1, y: 0 }, room.door)).toBe(true);
+    expect(standsBesideDoor({ x: 1, y: 1 }, room.door)).toBe(true);
+    expect(standsBesideDoor({ x: 2, y: 2 }, room.door)).toBe(false);
+    expect(standsBesideDoor(null, room.door)).toBe(false);
+  });
+});
 
 describe('a step inside', () => {
   it('steps from the door onto the neighboring floor', () => {

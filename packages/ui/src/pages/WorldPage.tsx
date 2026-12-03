@@ -44,10 +44,11 @@ export const WorldPage = () => {
           room={looked.room}
           onLeave={looked.clear}
           onEnter={() => {
-            connection.gameSocket.emit(
-              NogEvent.ENTER_BUILDING,
-              looked.room?.buildingId
-            );
+            const buildingId = looked.room?.buildingId;
+            looked.clear();
+            if (typeof buildingId === 'number') {
+              connection.gameSocket.emit(NogEvent.ENTER_BUILDING, buildingId);
+            }
           }}
         />
       ) : null}

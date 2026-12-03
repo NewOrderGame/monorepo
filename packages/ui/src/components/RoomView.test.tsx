@@ -116,6 +116,20 @@ describe('RoomView', () => {
     );
   });
 
+  it('shows leave only beside the door', () => {
+    const { rerender } = render(
+      <RoomView room={room} onLeave={jest.fn()} canLeave={false} />
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Leave' })
+    ).not.toBeInTheDocument();
+
+    rerender(<RoomView room={room} onLeave={jest.fn()} canLeave />);
+
+    expect(screen.getByRole('button', { name: 'Leave' })).toBeInTheDocument();
+  });
+
   it('offers enter while you are only looking', () => {
     const onEnter = jest.fn();
     render(<RoomView room={room} onLeave={jest.fn()} onEnter={onEnter} />);

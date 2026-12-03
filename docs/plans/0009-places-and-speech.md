@@ -19,16 +19,16 @@ An encounter is a meeting. A building is a place. They both use hexes, and they 
 
 Look around on the street is a reading, not a scene. [ADR 0010](../adr/0010-street-look-is-a-reading.md). The encounter hex scene is still later. God may later phrase that reading. This plan does not call a model.
 
-Enter leaves the street. It does not open a meeting. [ADR 0012](../adr/0012-entering-leaves-the-street.md).
+Enter closes the preview, walks you to the door, and leaves the street only when you arrive. It does not open a meeting. [ADR 0012](../adr/0012-entering-leaves-the-street.md). [ADR 0017](../adr/0017-walk-to-the-door.md). Leave is only from the door or the cell beside it. [ADR 0016](../adr/0016-leave-from-the-door.md).
 
 ## Speech
 
 There is still no global channel. The world accepts a request to speak, then decides who hears it.
 
-| Mode    | World map                              | Encounter or building                                          |
-| ------- | -------------------------------------- | -------------------------------------------------------------- |
-| Whisper | No                                     | A couple of hexes. Walls block.                                |
-| Talk    | No                                     | The place, with the size rule below.                           |
+| Mode    | World map                              | Encounter or building                                                                                                |
+| ------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Whisper | No                                     | A couple of hexes. Walls block.                                                                                      |
+| Talk    | No                                     | The place, with the size rule below.                                                                                 |
 | Shout   | Yes. Everyone who can see the speaker. | The whole place, and everyone outside who can see the building. [ADR 0015](../adr/0015-speech-inside-a-building.md). |
 
 On the world map the only button that does anything is Shout. Whisper and Say wait until you are in an encounter or a building.

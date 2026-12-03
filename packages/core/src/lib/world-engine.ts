@@ -26,7 +26,7 @@ import {
   releaseMissedEncounter
 } from './encounter';
 import { considerBot } from './npc';
-import { advanceIndoorSteps } from './building';
+import { advanceIndoorSteps, tryAdmitApproaching } from './building';
 
 const doNextTick = (gameNamespace: Namespace) => {
   advanceIndoorSteps(gameNamespace);
@@ -118,6 +118,7 @@ const doNextTick = (gameNamespace: Namespace) => {
     // Movement
     {
       moveCharacter(characterAtWorldA.characterId);
+      tryAdmitApproaching(characterAtWorldA.characterId, gameNamespace);
     }
 
     // Send visible objects

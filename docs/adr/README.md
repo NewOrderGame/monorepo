@@ -19,5 +19,7 @@ Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 | [0013](0013-the-walker-stays-centered.md)    | accepted | The walker stays centered                      |
 | [0014](0014-one-tick-walks-indoors.md)       | accepted | One tick walks indoors                         |
 | [0015](0015-speech-inside-a-building.md)     | accepted | Speech inside a building                       |
+| [0016](0016-leave-from-the-door.md)          | accepted | Leave from the door                            |
+| [0017](0017-walk-to-the-door.md)             | accepted | Walk to the door, then enter                   |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.
