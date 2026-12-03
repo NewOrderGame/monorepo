@@ -1,0 +1,17 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+.DS_Store
+.idea
+.vscode
+cypress
+packages/ui/cypress
+packages/ui/e2e
+agent-transcripts

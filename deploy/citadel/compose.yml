@@ -1,0 +1,48 @@
+name: nog
+
+services:
+  core:
+    build:
+      context: ../..
+      dockerfile: deploy/citadel/Dockerfile
+      target: game
+      args:
+        REACT_APP_NOG_CORE_URL: https://nog.casa.devly.sh
+        REACT_APP_NOG_USER_POOL_ID: ${REACT_APP_NOG_USER_POOL_ID}
+        REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID: ${REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID}
+        REACT_APP_NOG_USER_POOL_REGION: ${REACT_APP_NOG_USER_POOL_REGION}
+    image: nog-game
+    working_dir: /app
+    command: ["/start-game.sh"]
+    env_file: .env
+    environment:
+      NOG_PORT: "5010"
+      NOG_UI_ORIGIN: https://nog.casa.devly.sh
+      NOG_CORE_URL: http://127.0.0.1:5010
+    networks: [nog]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/citadel/Dockerfile
+      target: web
+      args:
+        REACT_APP_NOG_CORE_URL: https://nog.casa.devly.sh
+        REACT_APP_NOG_USER_POOL_ID: ${REACT_APP_NOG_USER_POOL_ID}
+        REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID: ${REACT_APP_NOG_USER_POOL_WEB_CLIENT_ID}
+        REACT_APP_NOG_USER_POOL_REGION: ${REACT_APP_NOG_USER_POOL_REGION}
+    image: nog-web
+    environment:
+      VIRTUAL_HOST: nog.casa.devly.sh
+      LETSENCRYPT_HOST: nog.casa.devly.sh
+      LETSENCRYPT_EMAIL: artem@devlysh.com
+      VIRTUAL_PORT: "80"
+    depends_on: [core]
+    networks: [nog, proxy]
+    restart: unless-stopped
+
+networks:
+  nog:
+  proxy:
+    external: true

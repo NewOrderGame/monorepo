@@ -7,7 +7,7 @@
 
 Put a build on `newordergame.com` that other people can open. Cost should stay in the range of one small machine plus a static site, not a load balancer and a multi-AZ cluster.
 
-Do this after there is a game to show. This plan does not authorize a deploy.
+The showing that was built is the Citadel path, accepted in [ADR 0019](../adr/0019-the-demo-runs-on-citadel.md). The public name is `https://nog.casa.devly.sh`. This plan still does not authorize the Fargate stack.
 
 ## What is already in the account shape
 

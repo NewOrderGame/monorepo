@@ -124,6 +124,10 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 - Street speech is shout only. A shout reaches people who can see the speaker.
 - Inside an encounter, whisper, talk, and shout reach everyone in that meeting, including someone who walks in after it opened. The meeting keeps those lines until the last person leaves, and opening the encounter page again shows them. A shout also reaches people on the street who can see the meeting. Whisper is not measured in cells yet. The log lives in the core process: a server restart clears it.
 
+## Demo
+
+The playable build is `https://nog.casa.devly.sh`, a Docker Compose project on Citadel. The web container serves the client and forwards the socket. Encounter and the bot sit on the private network. TLS is the existing nginx-proxy. The world is still in memory, so a restart of core clears it. [ADR 0019](docs/adr/0019-the-demo-runs-on-citadel.md).
+
 ## Next step
 
-God phrasing the street reading waits on the God slice. Do not deploy and do not add a model client.
+God phrasing the street reading waits on the God slice. Do not add a model client.
