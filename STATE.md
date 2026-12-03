@@ -59,7 +59,7 @@ Playwright is not set up. The next test slice should add it beside Cypress, then
 - Creation `speed` of 30 m/s is about 108 km/h. Walking needs a different number when movement is touched.
 - `SIGHT_RANGE` in common is 24. Character creation writes `sightRange: 100`. Callers do not all use the same one.
 - The Mapbox URL in `packages/ui/src/lib/constants.ts` contains a client token committed in source. Do not copy that token into docs or new files. Rotating it is its own slice.
-- Overpass is a custom host (`overpass.hochburg.devlysh.com`), not the public Overpass API.
+- Overpass is a container on `citadel` (`/home/devlysh/Docker/overpass`), published at `https://overpass.hochburg.devlysh.com`. The database is an Odesa clip, not the whole planet, and it does not download map updates.
 - UI toolchain is CRA. Node 16 is end of life. `aws-sdk` v2 and Amplify v4 are the old clients.
 - Fargate plus an ALB plus a two-AZ VPC is a real bill. Do not deploy that stack to "just show the game".
 
@@ -118,8 +118,8 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Known, left for later
 
-- A bot does not leave an encounter when the player does.
-- A bot can freeze on the map, and then no encounter starts with it.
+- A meeting starts only when both people are within 10 m and 5 s past their last meeting. If a link is written and the person is still on the map, farther than 10 m from that spot, the link drops so the next meeting can start.
+- One bot at a time appears at the middle of a building wall inside the player's sight, walks to another wall within its own sight, and disappears. God still chooses later when a bot appears, where, and who they are.
 - Street speech is shout only. A shout reaches people who can see the speaker.
 - Inside an encounter, whisper, talk, and shout reach everyone in that meeting, including someone who walks in after it opened. The meeting keeps those lines until the last person leaves, and opening the encounter page again shows them. A shout also reaches people on the street who can see the meeting. There are no hexes yet, so whisper is not measured in cells. The log lives in the core process: a server restart clears it.
 

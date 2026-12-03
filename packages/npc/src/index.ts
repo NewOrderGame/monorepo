@@ -1,23 +1,44 @@
 import { io } from 'socket.io-client';
-import { computeDestinationPoint } from 'geolib';
 import {
   CharacterAtWorld,
-  CharacterInSight,
   GeoCoordinates,
   logger,
-  NogEvent
+  NogEvent,
+  Utils
 } from '@newordergame/common';
+import { pickWallWithin } from './lib/wall';
 
 if (!process.env.NOG_CORE_URL) {
   throw new Error('Environment variable NOG_CORE_URL is missing');
 }
 
-const SPAWN_DISTANCE = 35;
-
 const game = io(`${process.env.NOG_CORE_URL}/game`, { autoConnect: false });
 game.auth = { npcServiceSecret: process.env.NOG_NPC_SERVICE_SECRET };
 
 const bots = new Map<string, CharacterAtWorld>();
+const pending = new Set<string>();
+const departures = new Map<string, NodeJS.Timeout>();
+
+const forgetLocal = (characterId: string) => {
+  const timer = departures.get(characterId);
+  if (timer) {
+    clearTimeout(timer);
+  }
+  departures.delete(characterId);
+  pending.delete(characterId);
+  bots.delete(characterId);
+};
+
+const placeOnWall = async (coordinates: GeoCoordinates, sightRange: number) => {
+  const data = await Utils.Overpass.getBuildingsInSight(
+    coordinates,
+    sightRange
+  );
+  const ways = (data?.elements ?? []).filter(
+    (element: { type?: string }) => element.type === 'way'
+  );
+  return pickWallWithin(ways, coordinates, sightRange);
+};
 
 logger.info('Connecting NPC service...');
 game.connect();
@@ -27,7 +48,7 @@ game.on(NogEvent.CONNECT, () => {
 });
 
 game.on(NogEvent.DISCONNECT, () => {
-  bots.clear();
+  bots.forEach((bot) => forgetLocal(bot.characterId));
   logger.info('NPC service disconnected');
 });
 
@@ -39,49 +60,82 @@ game.on(NogEvent.INIT_NPC, (list: CharacterAtWorld[]) => {
   list.forEach((bot) => bots.set(bot.characterId, bot));
 });
 
+game.on(NogEvent.DESTROY_NPC, (list: { characterId: string }[]) => {
+  list.forEach((npc) => forgetLocal(npc.characterId));
+});
+
 game.on(
-  NogEvent.CHARACTERS_IN_SIGHT,
+  NogEvent.CREATE_NPC,
+  async (request: { coordinates: GeoCoordinates; sightRange?: number }) => {
+    try {
+      const point = await placeOnWall(
+        request.coordinates,
+        request.sightRange ?? 100
+      );
+      if (!point) {
+        logger.info('No building wall for a bot');
+        return;
+      }
+      game.emit(NogEvent.CREATE_NPC, point);
+    } catch (error) {
+      logger.error(error, 'Could not place a bot on a wall');
+    }
+  }
+);
+
+game.on(
+  NogEvent.MOVE_NPC_AT_WORLD,
   ({
     characterId,
-    charactersInSight
+    coordinates,
+    duration
   }: {
     characterId: string;
-    charactersInSight: CharacterInSight[];
+    coordinates: GeoCoordinates;
+    duration: number;
   }) => {
     const bot = bots.get(characterId);
     if (!bot) {
       return;
     }
-    bots.set(characterId, { ...bot, charactersInSight });
+    pending.delete(characterId);
+    const previous = departures.get(characterId);
+    if (previous) {
+      clearTimeout(previous);
+    }
+    bots.set(characterId, { ...bot, movesTo: coordinates });
+    const timer = setTimeout(
+      () => {
+        departures.delete(characterId);
+        game.emit(NogEvent.DESTROY_NPC, [characterId]);
+      },
+      duration * 1000 + 1000
+    );
+    departures.set(characterId, timer);
   }
 );
 
-game.on(NogEvent.CREATE_NPC, (request: { coordinates: GeoCoordinates }) => {
-  const bearing = Math.random() * 360;
-  const point = computeDestinationPoint(
-    request.coordinates,
-    SPAWN_DISTANCE,
-    bearing
-  );
-  game.emit(NogEvent.CREATE_NPC, {
-    lat: point.latitude,
-    lng: point.longitude
+const walkToWall = async (bot: CharacterAtWorld) => {
+  const point = await placeOnWall(bot.coordinates, bot.stats.sightRange);
+  if (!point) {
+    pending.delete(bot.characterId);
+    return;
+  }
+  game.emit(NogEvent.MOVE_NPC_AT_WORLD, {
+    characterId: bot.characterId,
+    coordinates: point
   });
-});
+};
 
 setInterval(() => {
   bots.forEach((bot) => {
-    const seen = bot.charactersInSight ?? [];
-    if (!seen.length || bot.movesTo) {
+    if (bot.movesTo || pending.has(bot.characterId)) {
       return;
     }
-    const closest = seen.reduce((best, next) =>
-      next.distance < best.distance ? next : best
-    );
-    game.emit(NogEvent.MOVE_NPC_AT_WORLD, {
-      characterId: bot.characterId,
-      coordinates: closest.coordinates
+    pending.add(bot.characterId);
+    walkToWall(bot).catch((error) => {
+      pending.delete(bot.characterId);
+      logger.error(error, 'Could not choose the next wall');
     });
-    bots.set(bot.characterId, { ...bot, movesTo: closest.coordinates });
   });
 }, 1000);

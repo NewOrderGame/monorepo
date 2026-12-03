@@ -1,3 +1,4 @@
+import { computeDestinationPoint } from 'geolib';
 import {
   CharacterStats,
   DEFAULT_COORDINATES,
@@ -10,7 +11,9 @@ import { createCharacterAtWorld } from './character-at-world';
 import {
   exitEncounter,
   handleCharacterJoinEncounter,
-  handleInitEncounterPage
+  handleCharactersEncounter,
+  handleInitEncounterPage,
+  releaseMissedEncounter
 } from './encounter';
 import {
   clearEncounterSpeech,
@@ -21,6 +24,10 @@ import { handleSpeak } from './speak';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
 import encounterStore from './store/encounter-store';
+
+jest.mock('./store/encounter-socket-store', () => ({
+  getEncounterSocket: () => ({ emit: jest.fn() })
+}));
 
 const stats: CharacterStats = {
   outlook: { 0: 0, 1: 0, 2: 0 },
@@ -183,5 +190,71 @@ describe('joining an encounter that is already open', () => {
 
     expect(encounterStore.get('meet-1')).toBeUndefined();
     expect(readEncounterSpeech('meet-1')).toEqual([]);
+  });
+});
+
+describe('a meeting that did not catch both people', () => {
+  beforeEach(() => {
+    characterStore.clear();
+    characterAtWorldStore.clear();
+    encounterStore.clear();
+    clearEncounterSpeech();
+  });
+
+  const stand = (characterId: string, nickname: string) => {
+    const character = createCharacter({ characterId, nickname, stats });
+    characterAtWorldStore.set(
+      characterId,
+      createCharacterAtWorld({ character })
+    );
+    return character;
+  };
+
+  it('does not start while either person is still cooling down', () => {
+    stand('a', 'raptorok');
+    const cooling = stand('b', 'Artemko');
+    cooling.encounterEndTime = Date.now();
+    characterStore.set('b', { ...cooling });
+
+    handleCharactersEncounter('a', 'b');
+
+    expect(encounterStore.getAll()).toEqual([]);
+    expect(characterStore.get('a')?.encounterId).toBeNull();
+    expect(characterStore.get('b')?.encounterId).toBeNull();
+  });
+
+  it('drops the link when the person is still on the map and far from it', () => {
+    const walker = stand('a', 'Artemko');
+    walker.encounterId = 'meet-far';
+    characterStore.set('a', { ...walker });
+    const away = computeDestinationPoint(DEFAULT_COORDINATES, 200, 0);
+    encounterStore.set('meet-far', {
+      encounterId: 'meet-far',
+      participants: [{ characterId: 'a', nickname: 'Artemko' }],
+      coordinates: { lat: away.latitude, lng: away.longitude },
+      buildingId: null
+    });
+
+    releaseMissedEncounter('a');
+
+    expect(characterStore.get('a')?.encounterId).toBeNull();
+    expect(encounterStore.get('meet-far')).toBeUndefined();
+  });
+
+  it('keeps the link while the person can still step in', () => {
+    const walker = stand('a', 'Artemko');
+    walker.encounterId = 'meet-near';
+    characterStore.set('a', { ...walker });
+    encounterStore.set('meet-near', {
+      encounterId: 'meet-near',
+      participants: [{ characterId: 'a', nickname: 'Artemko' }],
+      coordinates: DEFAULT_COORDINATES,
+      buildingId: null
+    });
+
+    releaseMissedEncounter('a');
+
+    expect(characterStore.get('a')?.encounterId).toBe('meet-near');
+    expect(encounterStore.get('meet-near')?.participants).toHaveLength(1);
   });
 });

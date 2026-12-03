@@ -11,6 +11,7 @@ import {
 } from '@newordergame/common';
 import { BOT_ASK_INTERVAL, DISTANCE_ACCURACY } from './constants';
 import { createCharacterAtWorld } from './character-at-world';
+import { dropFromEncounter } from './encounter';
 import characterAtWorldStore from './store/character-at-world-store';
 import characterStore from './store/character-store';
 import { getNpcSocket, setNpcSocket } from './store/npc-socket-store';
@@ -18,7 +19,7 @@ import { getNpcSocket, setNpcSocket } from './store/npc-socket-store';
 let askedAt = 0;
 
 // God will choose when a bot appears, where, and who they are.
-// Until then one stranger walks in from nearby so an encounter can happen.
+// Until then one stranger steps out of a wall, walks to another, and is gone.
 export const considerBot = () => {
   const npcSocket = getNpcSocket();
   if (!npcSocket) {
@@ -37,7 +38,8 @@ export const considerBot = () => {
   }
   askedAt = Date.now();
   npcSocket.emit(NogEvent.CREATE_NPC, {
-    coordinates: player.coordinates
+    coordinates: player.coordinates,
+    sightRange: player.stats.sightRange
   });
 };
 
@@ -79,6 +81,27 @@ export const handleNpcServiceConnection = (npcSocket: Socket) => {
     npcSocket.join(npc.characterId);
     npcSocket.emit(NogEvent.INIT_NPC, [npc]);
     logger.info({ characterId: npc.characterId, coordinates }, 'Bot spawned');
+  });
+
+  npcSocket.on(NogEvent.DESTROY_NPC, (characterIds: unknown) => {
+    if (!Array.isArray(characterIds)) {
+      return;
+    }
+    const gone: { characterId: string }[] = [];
+    characterIds.forEach((characterId) => {
+      if (typeof characterId !== 'string') {
+        return;
+      }
+      dropFromEncounter(characterId, npcSocket.nsp);
+      characterStore.delete(characterId);
+      characterAtWorldStore.delete(characterId);
+      npcSocket.leave(characterId);
+      gone.push({ characterId });
+      logger.info({ characterId }, 'Bot left');
+    });
+    if (gone.length) {
+      npcSocket.emit(NogEvent.DESTROY_NPC, gone);
+    }
   });
 
   npcSocket.on(

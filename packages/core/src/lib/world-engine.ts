@@ -22,7 +22,8 @@ import { StatsGroups } from './types';
 import { Namespace } from 'socket.io';
 import {
   handleCharacterJoinEncounter,
-  handleCharactersEncounter
+  handleCharactersEncounter,
+  releaseMissedEncounter
 } from './encounter';
 import { considerBot } from './npc';
 
@@ -41,6 +42,8 @@ const doNextTick = (gameNamespace: Namespace) => {
 
   for (let cA = 0; cA < charactersAtWorld.length; cA += 1) {
     const characterAtWorldA: CharacterAtWorld = charactersAtWorld[cA];
+
+    releaseMissedEncounter(characterAtWorldA.characterId);
 
     // Encounter visibility
     encountersInSight.set(characterAtWorldA.characterId, []);

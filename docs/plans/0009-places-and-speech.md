@@ -7,11 +7,11 @@ The street code in [plan 0002](0002-spatial-speech.md) still lets a whisper and 
 
 ## Three places
 
-| Place | What it is | How you arrive |
-| --- | --- | --- |
-| World | The city map. Meters, OSM tiles, no hexes. | You are already there. |
-| Encounter | A meeting on the street or in a yard. A hex scene built from the OSM around that spot. | You walk within the encounter distance, you click an encounter you can see, or you reach a meeting that is already open. Someone who arrives later falls in too. That fall-in is already the join path in core. |
-| Building | A place with a footprint. A hex scene built from that silhouette. It stays when you leave. | You step through a door. |
+| Place     | What it is                                                                                 | How you arrive                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| World     | The city map. Meters, OSM tiles, no hexes.                                                 | You are already there.                                                                                                                                                                                          |
+| Encounter | A meeting on the street or in a yard. A hex scene built from the OSM around that spot.     | You walk within the encounter distance, you click an encounter you can see, or you reach a meeting that is already open. Someone who arrives later falls in too. That fall-in is already the join path in core. |
+| Building  | A place with a footprint. A hex scene built from that silhouette. It stays when you leave. | You step through a door.                                                                                                                                                                                        |
 
 An encounter is a meeting. A building is a place. They both use hexes, and they both use the same local speech rules below. They are not the same word. A meeting can happen in front of a bank without anyone entering the bank. Entering the bank is not a meeting.
 
@@ -19,11 +19,11 @@ An encounter is a meeting. A building is a place. They both use hexes, and they 
 
 There is still no global channel. The world accepts a request to speak, then decides who hears it.
 
-| Mode | World map | Encounter or building |
-| --- | --- | --- |
-| Whisper | No | A couple of hexes. Walls block. |
-| Talk | No | The place, with the size rule below. |
-| Shout | Yes. Everyone who can see the speaker. | The whole place, and everyone outside who can see the speaker. |
+| Mode    | World map                              | Encounter or building                                          |
+| ------- | -------------------------------------- | -------------------------------------------------------------- |
+| Whisper | No                                     | A couple of hexes. Walls block.                                |
+| Talk    | No                                     | The place, with the size rule below.                           |
+| Shout   | Yes. Everyone who can see the speaker. | The whole place, and everyone outside who can see the speaker. |
 
 On the world map the only button that does anything is Shout. Whisper and Say wait until you are in an encounter or a building.
 
@@ -35,10 +35,7 @@ Talk does not fill a factory or a station. If the footprint's longest side is 40
 
 ## Bots, known and left
 
-- A bot does not leave an encounter when the player does. The player returns to the map. The bot stays inside.
-- A bot can freeze on the map. A frozen bot does not close, so no new encounter starts.
-
-God chooses later when a bot appears, where, and what its stats are. The service that walks the one Stranger is only the stand-in.
+The stand-in appears at the middle of a building wall, walks to another wall, and disappears. One at a time. God chooses later when a bot appears, where, and who they are.
 
 ## Not this plan
 

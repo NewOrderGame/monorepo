@@ -80,6 +80,113 @@ const publishEncounter = (encounter: Encounter, gameNamespace: Namespace) => {
   });
 };
 
+const cooledDown = (character: Character, now: number) => {
+  if (!character.encounterEndTime) {
+    return true;
+  }
+  return (
+    moment(character.encounterEndTime)
+      .add(ENCOUNTER_COOL_DOWN_TIME, 'second')
+      .diff(now) <= 0
+  );
+};
+
+const clearCooldown = (character: Character) => {
+  if (!character.encounterEndTime) {
+    return;
+  }
+  character.encounterEndTime = null;
+  characterStore.set(character.characterId, { ...character });
+};
+
+// Creating a meeting writes encounterId before the next tick pulls you in.
+// If you are still on the map and already outside that spot, the link is
+// stale and would block every later meeting.
+export const releaseMissedEncounter = (characterId: NogCharacterId) => {
+  const onMap = characterAtWorldStore.get(characterId);
+  const character = characterStore.get(characterId);
+  if (!onMap || !character?.encounterId) {
+    return;
+  }
+
+  const encounter = encounterStore.get(character.encounterId);
+  if (!encounter) {
+    character.encounterId = null;
+    characterStore.set(character.characterId, { ...character });
+    return;
+  }
+
+  const distance = getDistance(
+    {
+      latitude: onMap.coordinates.lat,
+      longitude: onMap.coordinates.lng
+    },
+    {
+      latitude: encounter.coordinates.lat,
+      longitude: encounter.coordinates.lng
+    },
+    DISTANCE_ACCURACY
+  );
+  if (distance <= ENCOUNTER_DISTANCE) {
+    return;
+  }
+
+  encounter.participants = encounter.participants.filter(
+    (participant) => participant.characterId !== character.characterId
+  );
+  character.encounterId = null;
+  characterStore.set(character.characterId, { ...character });
+
+  if (!encounter.participants.length) {
+    encounterStore.delete(encounter.encounterId);
+    forgetEncounterSpeech(encounter.encounterId);
+    return;
+  }
+
+  encounterStore.set(encounter.encounterId, encounter);
+  logger.info(
+    {
+      characterId: character.characterId,
+      encounterId: encounter.encounterId
+    },
+    'Missed the meeting'
+  );
+};
+
+export const dropFromEncounter = (
+  characterId: NogCharacterId,
+  gameNamespace: Namespace
+) => {
+  const character = characterStore.get(characterId);
+  if (!character?.encounterId) {
+    return;
+  }
+  const encounter = encounterStore.get(character.encounterId);
+  character.encounterId = null;
+  characterStore.set(character.characterId, { ...character });
+  if (!encounter) {
+    return;
+  }
+
+  encounter.participants = encounter.participants.filter(
+    (participant) => participant.characterId !== characterId
+  );
+  if (!encounter.participants.length) {
+    encounterStore.delete(encounter.encounterId);
+    forgetEncounterSpeech(encounter.encounterId);
+    return;
+  }
+  if (encounter.participants.length === 1) {
+    const last = characterStore.get(encounter.participants[0].characterId);
+    if (last) {
+      exitEncounter({ encounter, characterA: last, gameNamespace });
+    }
+    return;
+  }
+  encounterStore.set(encounter.encounterId, encounter);
+  publishEncounter(encounter, gameNamespace);
+};
+
 const releaseToWorld = (character: Character, gameNamespace: Namespace) => {
   character.encounterId = null;
   character.page = NogPage.WORLD;
@@ -139,29 +246,21 @@ export const handleCharactersEncounter = (
     return;
   }
 
-  let canEncounter: boolean = true;
-
-  if (characterA.encounterEndTime) {
-    const now = moment().valueOf();
-    canEncounter =
-      canEncounter &&
-      moment(characterA.encounterEndTime)
-        .add(ENCOUNTER_COOL_DOWN_TIME, 'second')
-        .diff(now) <= 0;
+  const now = moment().valueOf();
+  const readyA = cooledDown(characterA, now);
+  const readyB = cooledDown(characterB, now);
+  if (readyA) {
+    clearCooldown(characterA);
   }
-
-  if (canEncounter && characterA.encounterEndTime) {
-    characterA.encounterEndTime = null;
-    characterStore.set(characterA.characterId, {
-      ...characterA
-    });
+  if (readyB) {
+    clearCooldown(characterB);
   }
 
   if (characterA.encounterId || characterB.encounterId) {
     return;
   }
 
-  if (distance <= ENCOUNTER_DISTANCE && canEncounter) {
+  if (distance <= ENCOUNTER_DISTANCE && readyA && readyB) {
     const encounterServiceSocket = getEncounterSocket();
 
     if (!encounterServiceSocket) {
