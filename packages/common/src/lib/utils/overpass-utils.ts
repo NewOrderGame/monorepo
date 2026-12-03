@@ -6,7 +6,6 @@ import {
   abs,
   add,
   evaluate,
-  max,
   min,
   multiply,
   round,
@@ -24,8 +23,14 @@ export default class OverpassUtils {
   static convertWayToAxialHex(
     wayOverpassBuilding: WayOverpassElement
   ): AxialHex[] {
+    if (wayOverpassBuilding.geometry.length < 2) {
+      return [];
+    }
     const longestWallNodeIndex =
       this.determineLongestWallIndex(wayOverpassBuilding);
+    if (longestWallNodeIndex < 0) {
+      return [];
+    }
     const longestWallNode = wayOverpassBuilding.geometry[longestWallNodeIndex];
     const secondWallNode =
       wayOverpassBuilding.geometry[longestWallNodeIndex + 1];
@@ -57,17 +62,23 @@ export default class OverpassUtils {
   static determineLongestWallIndex(
     wayOverpassBuilding: WayOverpassElement
   ): number {
-    const geometry = wayOverpassBuilding.geometry.slice(
-      0,
-      wayOverpassBuilding.geometry.length - 1
-    );
-    const distances = geometry.map((node, index) => {
-      const next = index === geometry.length - 1 ? 0 : index + 1;
-      const xDiff = node.lon - geometry[next].lon;
-      const yDiff = node.lat - geometry[next].lat;
-      return sqrt(xDiff * xDiff + yDiff * yDiff);
-    });
-    return distances.indexOf(max(...distances));
+    const points = wayOverpassBuilding.geometry;
+    if (points.length < 2) {
+      return -1;
+    }
+    let longest = 0;
+    let longestDistance = -1;
+    for (let index = 0; index < points.length - 1; index += 1) {
+      const next = points[index + 1];
+      const xDiff = points[index].lon - next.lon;
+      const yDiff = points[index].lat - next.lat;
+      const distance = Number(sqrt(xDiff * xDiff + yDiff * yDiff));
+      if (distance > longestDistance) {
+        longestDistance = distance;
+        longest = index;
+      }
+    }
+    return longest;
   }
 
   static determineBuilding(

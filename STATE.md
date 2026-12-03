@@ -20,7 +20,7 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 - **World tick.** 4 ticks per second. Each tick checks who can see whom, resolves encounters, moves characters, and pushes sight updates. Sight and encounters are in meters.
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.
 - **Outlook axes in the current UI.** `0` Good/Bad, `1` New/Old, `2` Order/Chaos. The form submits integers. The Yup schema allows -100..100; the form inputs are -10..10. Hostility is "any axis has opposite signs". Zero does not count as opposite. See `areEnemies` in `packages/core/src/lib/character.ts`.
-- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. Nothing walks those cells yet. The enter-building handlers are commented out.
+- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. Nothing walks those cells yet. The enter-building handlers are commented out.
 - **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library. The screen that draws it is not.
 - **Encounter distance.** 10 m. Cooldown 5 s.
 
@@ -51,7 +51,7 @@ World state is process memory (`InMemoryCharacterStore` and the sibling stores).
 - Cypress 9, two-user specs under `packages/ui/cypress`.
 - CDK tests in the AWS packages.
 
-Playwright is not set up. The next test slice should add it beside Cypress, then retire Cypress only after the same flows exist in Playwright.
+Playwright covers the signed-out shell: a sign-in smoke, account creation, an empty submit, and deep links back to that shell. Cypress still walks two signed-in users. Retire Cypress only after those signed-in flows exist in Playwright.
 
 ## Known sharp edges
 
@@ -88,7 +88,7 @@ What started:
 - The encounter process connects to the `/game` namespace. Core logs `Encounter service connected`.
 - The client compiles and serves http://localhost:3000. A clean browser sees the Amplify sign-in form over the cover image. The title is "New Order Game".
 - The live Cognito pool is wired through the gitignored UI env. Core reads `AWS_PROFILE=devlysh` from its gitignored env. A signed-in character was redirected to the world page, and core logged movement.
-- Playwright smoke: `packages/ui/e2e/sign-in.spec.ts` passed on 2026-12-03. Cypress stays. Run `corepack yarn@1.22.22 workspace @newordergame/ui e2e` while the client is up. The first time on a machine, run `e2e:install`.
+- Playwright: `packages/ui/e2e/sign-in.spec.ts` and `packages/ui/e2e/shell.spec.ts`. Cypress stays. Run `corepack yarn@1.22.22 workspace @newordergame/ui e2e` while the client is up. The first time on a machine, run `e2e:install`.
 
 What did not start:
 

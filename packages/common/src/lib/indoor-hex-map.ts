@@ -8,8 +8,10 @@ export class IndoorHexMap extends HexMap implements Indoor {
     readonly floorNumber: number,
     plainBuildingNodes: AxialHex[]
   ) {
-    const maxX = Math.max(...plainBuildingNodes.map((node) => node.x));
-    const maxY = Math.max(...plainBuildingNodes.map((node) => node.y));
+    const xs = plainBuildingNodes.map((node) => node.x);
+    const ys = plainBuildingNodes.map((node) => node.y);
+    const maxX = xs.length ? Math.max(...xs) : -1;
+    const maxY = ys.length ? Math.max(...ys) : -1;
 
     const exteriorWallsBoolHexMapLayer: BoolHexMapLayer =
       Hexagon.collectExteriorWallsBoolHexMap(plainBuildingNodes);

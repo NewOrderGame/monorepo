@@ -86,6 +86,35 @@ describe('MessageLog', () => {
     expect(onSpeak).toHaveBeenCalledWith('shout', 'quiet');
   });
 
+  it('writes a shout heard from a meeting', () => {
+    const heard: HeardLine = {
+      id: 2,
+      speakerName: 'raptorok',
+      mode: 'shout',
+      text: 'hey',
+      delivery: 'clear',
+      mine: false,
+      encounterId: 'meet-1'
+    };
+    render(
+      <MessageLog lines={[heard]} overhead={null} onSpeak={jest.fn()} street />
+    );
+
+    expect(
+      screen.getByText('raptorok shouts from the encounter: hey')
+    ).toBeInTheDocument();
+  });
+
+  it('does not whisper from the street', () => {
+    const onSpeak = jest.fn();
+    renderLog(onSpeak, true);
+
+    fireEvent.change(line(), { target: { value: 'psst' } });
+    fireEvent.keyDown(line(), { key: 'Enter', altKey: true });
+
+    expect(onSpeak).not.toHaveBeenCalled();
+  });
+
   it('does not ask the world to send an empty line', () => {
     const onSpeak = jest.fn();
     renderLog(onSpeak);

@@ -64,6 +64,8 @@ export class Hexagon implements Hexagonal {
   }
 
   // VECTORS
+  // Numeric, angle, clock, descriptive, pov, and cardinal names share
+  // indexes 0..5. The same index is the same neighbor.
 
   static vectors: Record<HexDirection, Hexagon> = {
     [HexDirectionNumeric.N0]: new Hexagon(-1, 1, 0),

@@ -144,6 +144,9 @@ export class HexMap implements HexagonalMap {
     interiorBoolHexMapLayer
   }: BoolHexMapLayers): Cell[][] {
     const map: Cell[][] = [];
+    if (!(this.maxX >= 0) || !(this.maxY >= 0)) {
+      return map;
+    }
 
     for (let x = 0; x <= this.maxX; x++) {
       map[x] = [];
@@ -159,15 +162,8 @@ export class HexMap implements HexagonalMap {
           element = CellElement.WALL;
           actionPermission = CellActionPermission.INTERACT;
         } else if (isInterior) {
-          const hasObstacle = Math.random() > 0.8;
-
-          if (!hasObstacle) {
-            element = CellElement.FLOOR;
-            actionPermission = CellActionPermission.STAY;
-          } else {
-            element = CellElement.ROCK;
-            actionPermission = CellActionPermission.INTERACT;
-          }
+          element = CellElement.FLOOR;
+          actionPermission = CellActionPermission.STAY;
         } else {
           element = CellElement.VOID;
           actionPermission = CellActionPermission.NONE;

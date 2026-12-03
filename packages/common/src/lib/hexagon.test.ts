@@ -5,6 +5,7 @@ import {
   HexDirectionAngle,
   HexDirectionClock,
   HexDirectionDescriptive,
+  HexDirectionNumeric,
   HexDirectionPov
 } from './enums';
 
@@ -94,7 +95,7 @@ describe('Hexagon', () => {
       });
 
       it('should convert cubic (-1, -1, 2) to axial (-1, 1)', () => {
-        const cubic: CubicHex = { x: -1, y: -1, z: 0 };
+        const cubic: CubicHex = { x: -1, y: -1, z: 2 };
         const expected: AxialHex = { x: -1, y: 1 };
         expect(Hexagon.cubicToAxial(cubic)).toEqual(expected);
       });
@@ -106,7 +107,7 @@ describe('Hexagon', () => {
       });
 
       it('should convert cubic (2, -3, 1) to axial (2, 3)', () => {
-        const cubic: CubicHex = { x: 2, y: -3, z: -1 };
+        const cubic: CubicHex = { x: 2, y: -3, z: 1 };
         const expected: AxialHex = { x: 2, y: 3 };
         expect(Hexagon.cubicToAxial(cubic)).toEqual(expected);
       });
@@ -545,6 +546,12 @@ describe('Hexagon', () => {
         it('should provide correct cubic direction for a given index', () => {
           const result = Hexagon.cubicDirection(HexDirectionAngle.A120);
           expect(result).toEqual({ x: 1, y: 0, z: -1 });
+        });
+
+        it('treats matching names as the same neighbor', () => {
+          expect(Hexagon.getVector(HexDirectionNumeric.N0).toCubic()).toEqual(
+            Hexagon.getVector(HexDirectionAngle.A0).toCubic()
+          );
         });
       });
       describe('cubic add', () => {

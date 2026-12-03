@@ -54,6 +54,20 @@ describe('pickWallMidpoint', () => {
     expect(point?.lng).toBeLessThan(0.001);
   });
 
+  it('returns nothing when every wall is outside sight', () => {
+    const far = [
+      { lat: 1, lon: 1 },
+      { lat: 1, lon: 1.0002 },
+      { lat: 1.0002, lon: 1.0002 },
+      { lat: 1.0002, lon: 1 },
+      { lat: 1, lon: 1 }
+    ];
+
+    expect(
+      pickWallWithin([{ geometry: far }], { lat: 0, lng: 0 }, 100, () => 0)
+    ).toBeNull();
+  });
+
   it('returns nothing when there is no wall', () => {
     expect(pickWallMidpoint([], () => 0)).toBeNull();
     expect(
