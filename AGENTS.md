@@ -36,6 +36,8 @@ Game rules (hearing, hostility, movement, inventory) live in plain TypeScript wi
 
 Add or update Jest tests for rule changes.
 
+When play finds a bug, add a regression test that fails if that bug comes back. Name the test after the failure the player saw.
+
 When a slice changes a screen, add a Playwright test for that flow once Playwright exists. Until then, say what you could not click through.
 
 Keep the existing Jest and Cypress suites running. Remove Cypress only after Playwright covers the same flows and an ADR says so.
@@ -48,9 +50,9 @@ Do not copy secrets, Mapbox tokens, or `.env` values into docs, tests, or commit
 
 ## Docs map
 
-| Path | Purpose |
-| --- | --- |
-| `STATE.md` | What is true right now, and the next step. |
-| `docs/adr/` | Decisions, in order. |
-| `docs/plans/` | Designs not yet accepted, and the roadmap. |
-| `docs/README.md` | Index. |
+| Path             | Purpose                                    |
+| ---------------- | ------------------------------------------ |
+| `STATE.md`       | What is true right now, and the next step. |
+| `docs/adr/`      | Decisions, in order.                       |
+| `docs/plans/`    | Designs not yet accepted, and the roadmap. |
+| `docs/README.md` | Index.                                     |

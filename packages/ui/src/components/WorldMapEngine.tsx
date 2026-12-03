@@ -19,6 +19,7 @@ import {
 } from '@newordergame/common';
 import logger from '../lib/utils/logger';
 import { speechHoldMs } from '../lib/speech-hold';
+import { bindPinWalk, syncSightPins } from './sight-pins';
 
 export const WorldMapEngine = () => {
   const map = useMap();
@@ -68,7 +69,7 @@ const useAddConnectionSocketsEventListeners = (
   }, [connection, map]);
 };
 
-let charactersInSight: (CharacterInSight & { marker: Marker })[] = [];
+let charactersInSight: (CharacterInSight & { pin: Marker })[] = [];
 const requestMove = (connection: Connection, coordinates: GeoCoordinates) => {
   logger.info({ coordinates }, 'Request movement');
   connection.gameSocket.emit(NogEvent.MOVE_CHARACTER_AT_WORLD, coordinates);
@@ -77,24 +78,31 @@ const requestMove = (connection: Connection, coordinates: GeoCoordinates) => {
 const handleCharactersInSight =
   (connection: Connection, map: LeafletMap) =>
   (event: { characterId: string; charactersInSight: CharacterInSight[] }) => {
-    charactersInSight.forEach((character) => {
-      character.marker.remove();
-    });
-    charactersInSight = [];
-    event.charactersInSight.forEach((character) => {
-      const pin = marker(character.coordinates, {
-        icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon,
-        bubblingMouseEvents: false
-      }).addTo(map);
-      pin.on('click', () => {
-        requestMove(connection, character.coordinates);
-      });
-      charactersInSight.push({
-        ...character,
-        marker: pin
-      });
-      showLine(pin, character.characterId);
-    });
+    charactersInSight = syncSightPins<CharacterInSight, Marker>(
+      charactersInSight,
+      event.charactersInSight,
+      (character) => character.characterId,
+      (character) => character.coordinates,
+      (character) => {
+        const pin = marker(character.coordinates, {
+          icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon,
+          bubblingMouseEvents: false,
+          keyboard: false
+        }).addTo(map);
+        bindPinWalk(pin, (coordinates) => requestMove(connection, coordinates));
+        showLine(pin, character.characterId);
+        return pin;
+      },
+      (character, pin) => {
+        const icon = character.isEnemy
+          ? enemyCharacterIcon
+          : otherCharacterIcon;
+        if (pin.options.icon !== icon) {
+          pin.setIcon(icon);
+        }
+        showLine(pin, character.characterId);
+      }
+    );
   };
 
 type Spoken = { text: string; mode: SpeechMode; timer: number };
@@ -172,14 +180,14 @@ const handleSpeech =
       const found = charactersInSight.find(
         (character) => character.characterId === event.speakerId
       );
-      found?.marker.unbindTooltip();
+      found?.pin.unbindTooltip();
     }, speechHoldMs(event.text));
     spoken.set(event.speakerId, { text: event.text, mode: event.mode, timer });
     const found = charactersInSight.find(
       (character) => character.characterId === event.speakerId
     );
     if (found) {
-      showLine(found.marker, event.speakerId);
+      showLine(found.pin, event.speakerId);
     }
   };
 
@@ -197,28 +205,29 @@ const showLine = (pin: Marker, characterId: string) => {
   });
 };
 
-let encountersInSight: (EncounterInSight & { marker: Marker })[] = [];
+let encountersInSight: (EncounterInSight & { pin: Marker })[] = [];
 const handleEncountersInSight =
   (connection: Connection, map: LeafletMap) =>
   (encounters: EncounterInSight[]) => {
-    encountersInSight.forEach((character) => {
-      character.marker.remove();
-    });
-    encountersInSight = [];
-    encounters.forEach((encounter) => {
-      const pin = marker(encounter.coordinates, {
-        icon: encounterIcon,
-        bubblingMouseEvents: false
-      }).addTo(map);
-      pin.on('click', () => {
-        requestMove(connection, encounter.coordinates);
-      });
-      encountersInSight.push({
-        ...encounter,
-        marker: pin
-      });
-      showEncounterLine(pin, encounter.encounterId);
-    });
+    encountersInSight = syncSightPins<EncounterInSight, Marker>(
+      encountersInSight,
+      encounters,
+      (encounter) => encounter.encounterId,
+      (encounter) => encounter.coordinates,
+      (encounter) => {
+        const pin = marker(encounter.coordinates, {
+          icon: encounterIcon,
+          bubblingMouseEvents: false,
+          keyboard: false
+        }).addTo(map);
+        bindPinWalk(pin, (coordinates) => requestMove(connection, coordinates));
+        showEncounterLine(pin, encounter.encounterId);
+        return pin;
+      },
+      (encounter, pin) => {
+        showEncounterLine(pin, encounter.encounterId);
+      }
+    );
   };
 
 const encounterLines = new Map<string, Spoken>();
@@ -237,14 +246,14 @@ const rememberEncounterLine = (
     const found = encountersInSight.find(
       (encounter) => encounter.encounterId === encounterId
     );
-    found?.marker.unbindTooltip();
+    found?.pin.unbindTooltip();
   }, speechHoldMs(text));
   encounterLines.set(encounterId, { text, mode, timer });
   const found = encountersInSight.find(
     (encounter) => encounter.encounterId === encounterId
   );
   if (found) {
-    showEncounterLine(found.marker, encounterId);
+    showEncounterLine(found.pin, encounterId);
   }
 };
 
