@@ -2,7 +2,7 @@
 
 First of all, thank you for the collaboration! 
 
-> Contact [Artem Devlysh](mailto:artem@devlysh.com?subject=Regarding%20NOG) or [Ievgen Khudan](mailto:e.khudan@gmail.com?subject=Regarding%20NOG) to get more instructions.
+> Contact [Artem Devlysh](mailto:artem@devlysh.com?subject=Regarding%20NOG) to get more instructions.
 
 ## Environment
 
