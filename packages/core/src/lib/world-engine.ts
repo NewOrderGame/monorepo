@@ -28,7 +28,7 @@ import {
 import { considerBot } from './npc';
 import { advanceIndoorSteps, tryAdmitApproaching } from './building';
 
-const doNextTick = (gameNamespace: Namespace) => {
+export const tickWorld = (gameNamespace: Namespace) => {
   advanceIndoorSteps(gameNamespace);
   considerBot();
   const charactersAtWorld: CharacterAtWorld[] = characterAtWorldStore.getAll();
@@ -156,9 +156,9 @@ const doNextTick = (gameNamespace: Namespace) => {
 
 const defineDoNextTick = (gameNamespace: Namespace) => {
   if (argv.s || argv.stats) {
-    return withStats(() => doNextTick(gameNamespace), StatsGroups.TICK);
+    return withStats(() => tickWorld(gameNamespace), StatsGroups.TICK);
   } else {
-    return () => doNextTick(gameNamespace);
+    return () => tickWorld(gameNamespace);
   }
 };
 

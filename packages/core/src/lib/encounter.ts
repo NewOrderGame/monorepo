@@ -13,6 +13,7 @@ import {
 } from '@newordergame/common';
 import encounterStore from './store/encounter-store';
 import { Namespace, Socket } from 'socket.io';
+import { createCharacterAtWorld } from './character-at-world';
 import characterAtWorldStore from './store/character-at-world-store';
 import { getCenter, getDistance } from 'geolib';
 import {
@@ -221,10 +222,18 @@ export const dropFromEncounter = (
   publishEncounter(encounter, gameNamespace);
 };
 
+const returnToStreet = (character: Character) => {
+  characterAtWorldStore.set(
+    character.characterId,
+    createCharacterAtWorld({ character })
+  );
+};
+
 const releaseToWorld = (character: Character, gameNamespace: Namespace) => {
   character.encounterId = null;
   character.page = NogPage.WORLD;
   characterStore.set(character.characterId, { ...character });
+  returnToStreet(character);
   gameNamespace.to(character.characterId).emit(NogEvent.REDIRECT, {
     page: NogPage.WORLD
   });
@@ -461,6 +470,7 @@ export const exitEncounter = ({
     characterStore.set(characterA.characterId, {
       ...characterA
     });
+    returnToStreet(characterA);
 
     encounter.participants = encounter.participants.filter(
       (participant) => participant.characterId !== characterA.characterId
