@@ -15,7 +15,7 @@ The street code in [plan 0002](0002-spatial-speech.md) still lets a whisper and 
 | Encounter | A meeting on the street or in a yard. A hex scene built from the OSM around that spot.     | You walk within the encounter distance, you click an encounter you can see, or you reach a meeting that is already open. Someone who arrives later falls in too. That fall-in is already the join path in core. |
 | Building  | A place with a footprint. A hex scene built from that silhouette. It stays when you leave. | You step through a door.                                                                                                                                                                                        |
 
-An encounter is a meeting. A building is a place. They both use hexes, and they both use the same local speech rules below. They are not the same word. A meeting can happen in front of a bank without anyone entering the bank. Entering the bank is not a meeting.
+An encounter is a meeting. A building is a place. They both use hexes, and they both use the same local speech rules below. They are not the same word. A meeting can happen in front of a bank without anyone entering the bank. Entering the bank is not a meeting. Nobody is asked yes or no. Standing within 10 m is the collision, and a later arrival falls in too. [ADR 0018](../adr/0018-a-meeting-is-a-collision.md).
 
 Look around on the street is a reading, not a scene. [ADR 0010](../adr/0010-street-look-is-a-reading.md). The encounter hex scene is still later. God may later phrase that reading. This plan does not call a model.
 

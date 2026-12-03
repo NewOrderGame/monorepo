@@ -21,5 +21,6 @@ Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 | [0015](0015-speech-inside-a-building.md)     | accepted | Speech inside a building                       |
 | [0016](0016-leave-from-the-door.md)          | accepted | Leave from the door                            |
 | [0017](0017-walk-to-the-door.md)             | accepted | Walk to the door, then enter                   |
+| [0018](0018-a-meeting-is-a-collision.md)     | accepted | A meeting is a collision                       |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.
