@@ -2,16 +2,17 @@
 
 Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 
-| ADR | Status | Title |
-| --- | --- | --- |
-| [0001](0001-legacy-architecture-baseline.md) | accepted | Legacy architecture is the baseline |
-| [0002](0002-incremental-revival.md) | accepted | Revive the game in small slices |
-| [0003](0003-language-and-docs.md) | accepted | Ukrainian with the author, English in the repo |
-| [0004](0004-evolve-the-stack-in-place.md) | proposed | Evolve the stack in place |
-| [0005](0005-god-decides.md) | accepted | God decides, priests observe |
-| [0006](0006-power-grows-by-use.md) | accepted | Power grows by use |
-| [0007](0007-game-text-is-english.md) | accepted | Game text is English |
-| [0008](0008-fonline-2238-chat.md) | accepted | Speech chrome follows FOnline 2238 |
-| [0009](0009-hexes-inside-meters-outside.md) | accepted | Hexes inside, meters outside |
+| ADR                                          | Status   | Title                                          |
+| -------------------------------------------- | -------- | ---------------------------------------------- |
+| [0001](0001-legacy-architecture-baseline.md) | accepted | Legacy architecture is the baseline            |
+| [0002](0002-incremental-revival.md)          | accepted | Revive the game in small slices                |
+| [0003](0003-language-and-docs.md)            | accepted | Ukrainian with the author, English in the repo |
+| [0004](0004-evolve-the-stack-in-place.md)    | proposed | Evolve the stack in place                      |
+| [0005](0005-god-decides.md)                  | accepted | God decides, priests observe                   |
+| [0006](0006-power-grows-by-use.md)           | accepted | Power grows by use                             |
+| [0007](0007-game-text-is-english.md)         | accepted | Game text is English                           |
+| [0008](0008-fonline-2238-chat.md)            | accepted | Speech chrome follows FOnline 2238             |
+| [0009](0009-hexes-inside-meters-outside.md)  | accepted | Hexes inside, meters outside                   |
+| [0010](0010-street-look-is-a-reading.md)     | accepted | A street look is a reading                     |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.

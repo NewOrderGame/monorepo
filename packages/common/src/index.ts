@@ -31,6 +31,9 @@ export * from './lib/speech';
 // Outlook
 export * from './lib/outlook';
 
+// Street look
+export * from './lib/street-sight';
+
 // Footprint hexes
 export * from './lib/hexagonal';
 export * from './lib/hexagonal-map';

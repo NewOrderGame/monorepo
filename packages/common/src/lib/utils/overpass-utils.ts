@@ -112,4 +112,22 @@ export default class OverpassUtils {
 
     return axios.get(uri).then((response) => response.data);
   }
+
+  static getStreetInSight(coordinates: GeoCoordinates, radiusMeters: number) {
+    const around = `(around:${radiusMeters},${coordinates.lat},${coordinates.lng})`;
+    const query = `[out:json][timeout:12];
+(
+  way["building"]["name"]${around};
+  way["building"]["addr:housenumber"]${around};
+  way["highway"]["name"]${around};
+  way["railway"="tram"]${around};
+  way["barrier"~"^(fence|wall)$"]${around};
+);
+out geom;`;
+    const uri = `${OVERPASS_API_URL}${OVERPASS_API_INTERPRETER_PATH}?data=${encodeURIComponent(
+      query
+    )}`;
+
+    return axios.get(uri).then((response) => response.data);
+  }
 }

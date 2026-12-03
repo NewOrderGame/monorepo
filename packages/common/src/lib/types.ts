@@ -89,6 +89,7 @@ export type WayOverpassElement = {
   bounds: number[];
   nodes: number[];
   geometry: { lat: number; lon: number }[];
+  tags?: Record<string, string>;
 } & OverpassElement;
 
 export type AxialHex = {

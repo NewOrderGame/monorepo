@@ -21,7 +21,8 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.
 - **Outlook axes in the current UI.** `0` Good/Bad, `1` New/Old, `2` Order/Chaos. The form submits integers. The Yup schema allows -100..100; the form inputs are -10..10. Hostility is "any axis has opposite signs". Zero does not count as opposite. See `areEnemies` in `packages/core/src/lib/character.ts`.
 - **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. One cell in the middle of the longest wall is a door (`GATEWAY`, passable). A step and a path may cross that door and the floor. They stop at a wall. Stand inside a footprint and press Look around: the room is drawn as hexes, in the same axial layout the old location site used, and a click steps onto a neighboring floor cell. A room larger than the window shrinks so the whole outline stays on screen. A small room stays at 18 px per cell. That step is only on the screen. The server does not record it yet. Pixi is not back.
-- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library, and Look around draws it.
+- **Street look.** Outside a footprint, Look around lists up to 12 nearby facts from OSM within 40 m: a named or numbered building, a named road, a tram rail, a fence, a wall. The same fact once, nearer first. The map still draws the street. God may later phrase the list as what the body sees and feels, and may not add a fact the list does not contain. This slice does not call a model. [ADR 0010](docs/adr/0010-street-look-is-a-reading.md).
+- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library, and Look around draws it inside a footprint.
 - **Encounter distance.** 10 m. Cooldown 5 s.
 
 ## How the repo is laid out
@@ -125,4 +126,4 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-The world records the step through that door. The picture already moves on the screen, but a reload forgets where you stood. Do not deploy and do not add a model client.
+The world records the step through that door. The picture already moves on the screen, but a reload forgets where you stood. God phrasing the street reading waits on the God slice. Do not deploy and do not add a model client.

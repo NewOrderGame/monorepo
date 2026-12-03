@@ -17,6 +17,8 @@ The street code in [plan 0002](0002-spatial-speech.md) still lets a whisper and 
 
 An encounter is a meeting. A building is a place. They both use hexes, and they both use the same local speech rules below. They are not the same word. A meeting can happen in front of a bank without anyone entering the bank. Entering the bank is not a meeting.
 
+Look around on the street is a reading, not a scene. [ADR 0010](../adr/0010-street-look-is-a-reading.md). The encounter hex scene is still later. God may later phrase that reading. This plan does not call a model.
+
 ## Speech
 
 There is still no global channel. The world accepts a request to speak, then decides who hears it.

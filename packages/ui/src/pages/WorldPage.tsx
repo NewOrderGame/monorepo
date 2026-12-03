@@ -10,6 +10,7 @@ import { Connection, useConnection } from '../lib/connection';
 import { useSpeech } from '../lib/useSpeech';
 import { GeoCoordinates, NogEvent, RoomSight } from '@newordergame/common';
 import { RoomView } from '../components/RoomView';
+import { StreetView } from '../components/StreetView';
 import logger from '../lib/utils/logger';
 
 export const WorldPage = () => {
@@ -41,6 +42,9 @@ export const WorldPage = () => {
       {looked.room ? (
         <RoomView room={looked.room} onLeave={looked.clear} />
       ) : null}
+      {looked.street ? (
+        <StreetView lines={looked.street} onLeave={looked.clear} />
+      ) : null}
       {looked.note ? <Miss>{looked.note}</Miss> : null}
     </>
   ) : (
@@ -52,17 +56,28 @@ export const WorldPage = () => {
 
 const useLookAround = (connection: Connection) => {
   const [room, setRoom] = useState<RoomSight | null>(null);
+  const [street, setStreet] = useState<string[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
-    const onLook = (payload: { room: RoomSight | null }) => {
-      if (!payload.room) {
-        setRoom(null);
-        setNote('You are not inside a building. Stand on a footprint.');
+    const onLook = (payload: {
+      room: RoomSight | null;
+      street?: string[] | null;
+    }) => {
+      if (payload.room) {
+        setRoom(payload.room);
+        setStreet(null);
+        setNote(null);
         return;
       }
-      setNote(null);
-      setRoom(payload.room);
+      setRoom(null);
+      if (payload.street) {
+        setStreet(payload.street);
+        setNote(null);
+        return;
+      }
+      setStreet(null);
+      setNote('You cannot look around right now.');
     };
     connection.gameSocket.on(NogEvent.LOOK_AROUND_COMMIT, onLook);
     return () => {
@@ -72,9 +87,11 @@ const useLookAround = (connection: Connection) => {
 
   return {
     room,
+    street,
     note,
     clear: () => {
       setRoom(null);
+      setStreet(null);
       setNote(null);
     }
   };

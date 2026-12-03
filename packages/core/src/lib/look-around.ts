@@ -21,7 +21,8 @@ export const handleLookAround =
       socket.emit(NogEvent.LOOK_AROUND_COMMIT, {
         characterId,
         buildingId: null,
-        room: null
+        room: null,
+        street: null
       });
       return;
     }
