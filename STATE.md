@@ -20,8 +20,8 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 - **World tick.** 4 ticks per second. Each tick checks who can see whom, resolves encounters, moves characters, and pushes sight updates. Sight and encounters are in meters.
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.
 - **Outlook axes in the current UI.** `0` Good/Bad, `1` New/Old, `2` Order/Chaos. The form submits integers. The Yup schema allows -100..100; the form inputs are -10..10. Hostility is "any axis has opposite signs". Zero does not count as opposite. See `areEnemies` in `packages/core/src/lib/character.ts`.
-- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. One cell in the middle of the longest wall is a door (`GATEWAY`, passable). Nothing walks those cells yet. The enter-building handlers are commented out.
-- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library. The screen that draws it is not.
+- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. The same outline always makes the same floor. One cell in the middle of the longest wall is a door (`GATEWAY`, passable). A step and a path may cross that door and the floor. They stop at a wall. Stand inside a footprint and press Look around: the room is drawn as hexes, in the same axial layout the old location site used, and a click steps onto a neighboring floor cell. A room larger than the window shrinks so the whole outline stays on screen. A small room stays at 18 px per cell. That step is only on the screen. The server does not record it yet. Pixi is not back.
+- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library, and Look around draws it.
 - **Encounter distance.** 10 m. Cooldown 5 s.
 
 ## How the repo is laid out
@@ -71,7 +71,7 @@ Accepted direction lives in the ADRs. Numbers and library choices stay in `docs/
 - Attributes and skills rise because you used them. Spending points is not the model. Outlook stays a separate, chosen stance. [ADR 0006](docs/adr/0006-power-grows-by-use.md).
 - Hearing, sight, and similar checks will read those trained values. The base whisper, talk, and shout distances are for skill 50.
 - Outlook keeps its name. The open question is the axes and the hostility rule, not a new type.
-- Walk inside a building generated from its OSM footprint. Fallout 2-like chrome around the view.
+- Walk inside a building generated from its OSM footprint. The interior and a future encounter are hexes. The city map stays in meters. [ADR 0009](docs/adr/0009-hexes-inside-meters-outside.md). Fallout 2-like chrome around the view.
 - A cheap public demo on `newordergame.com` when the game is worth showing. The stack grows only when a slice needs a tool it does not have.
 
 ## Local boot (2026-12-03)
@@ -125,4 +125,4 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-Walk the hexes that `IndoorHexMap` already builds, entering through the door on the longest wall. Do not deploy and do not add a model client.
+The world records the step through that door. The picture already moves on the screen, but a reload forgets where you stood. Do not deploy and do not add a model client.

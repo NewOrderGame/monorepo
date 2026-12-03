@@ -3,6 +3,8 @@
 - Status: proposed
 - Date: 2026-12-03
 
+The grid is accepted in [ADR 0009](../adr/0009-hexes-inside-meters-outside.md): meters on the city map, hexes inside a building and inside an encounter. This plan still holds the speech numbers.
+
 The street code in [plan 0002](0002-spatial-speech.md) still lets a whisper and a talk travel outdoors. This plan replaces that idea. Do not change `hear()` until a slice says so.
 
 ## Three places

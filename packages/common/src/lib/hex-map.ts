@@ -71,6 +71,25 @@ export class HexMap implements HexagonalMap {
     return Array.from(visited);
   }
 
+  static step(hexMap: HexMap, from: Cell, direction: number): Cell | null {
+    const axialNeighbor = Hexagon.cubicToAxial(
+      Hexagon.cubicNeighbor(from, direction)
+    );
+    if (
+      axialNeighbor.x > hexMap.maxX ||
+      axialNeighbor.y > hexMap.maxY ||
+      axialNeighbor.x < 0 ||
+      axialNeighbor.y < 0
+    ) {
+      return null;
+    }
+    const next = hexMap.map[axialNeighbor.x]?.[axialNeighbor.y];
+    if (!next || next.actionPermission < CellActionPermission.PASS) {
+      return null;
+    }
+    return next;
+  }
+
   static findPath(hexMap: HexMap, startCell: Cell, goalCell: Cell): Cell[] {
     function heuristic(cellA: Cell, cellB: Cell): number {
       const a = Hexagon.cubicToAxial(cellA);

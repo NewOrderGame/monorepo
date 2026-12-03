@@ -1,6 +1,7 @@
-import { AxialHex, Hexagon, Indoor } from '..';
+import { AxialHex, Hexagon, Indoor, WayOverpassElement } from '..';
 import { CellActionPermission, CellElement } from './enums';
 import { BoolHexMapLayer, BoolHexMapLayers, HexMap } from './hex-map';
+import OverpassUtils from './utils/overpass-utils';
 
 export class IndoorHexMap extends HexMap implements Indoor {
   constructor(
@@ -59,4 +60,47 @@ export const openFacadeDoor = (
   cell.element = CellElement.GATEWAY;
   cell.actionPermission = CellActionPermission.PASS;
   return door;
+};
+
+export type RoomCell = {
+  x: number;
+  y: number;
+  element: CellElement;
+};
+
+export type RoomSight = {
+  buildingId: number;
+  width: number;
+  height: number;
+  door: AxialHex | null;
+  cells: RoomCell[];
+};
+
+export const describeRoom = (way: WayOverpassElement): RoomSight | null => {
+  const outline = OverpassUtils.convertWayToAxialHex(way);
+  if (!outline.length) {
+    return null;
+  }
+  const interior = new IndoorHexMap(String(way.id), String(way.id), 0, outline);
+  const door = openFacadeDoor(
+    interior,
+    outline,
+    OverpassUtils.determineLongestWallIndex(way)
+  );
+  const cells: RoomCell[] = [];
+  interior.map.forEach((column, x) => {
+    column.forEach((cell, y) => {
+      if (cell.element === CellElement.VOID) {
+        return;
+      }
+      cells.push({ x, y, element: cell.element });
+    });
+  });
+  return {
+    buildingId: way.id,
+    width: interior.maxX + 1,
+    height: interior.maxY + 1,
+    door,
+    cells
+  };
 };

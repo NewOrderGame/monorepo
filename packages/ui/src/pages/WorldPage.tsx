@@ -8,7 +8,8 @@ import { MessageLog } from '../components/MessageLog';
 import { World } from '../components/World';
 import { Connection, useConnection } from '../lib/connection';
 import { useSpeech } from '../lib/useSpeech';
-import { GeoCoordinates, NogEvent } from '@newordergame/common';
+import { GeoCoordinates, NogEvent, RoomSight } from '@newordergame/common';
+import { RoomView } from '../components/RoomView';
 import logger from '../lib/utils/logger';
 
 export const WorldPage = () => {
@@ -21,6 +22,7 @@ export const WorldPage = () => {
     useState<GeoCoordinates | null>(null);
 
   const speech = useSpeech(connection);
+  const looked = useLookAround(connection);
 
   useInitWorldPage(connection, setFirstCoordinates, setLoading);
   useResize(setWindowWidth, setWindowHeight);
@@ -36,12 +38,46 @@ export const WorldPage = () => {
         onSpeak={speech.speak}
         street
       />
+      {looked.room ? (
+        <RoomView room={looked.room} onLeave={looked.clear} />
+      ) : null}
+      {looked.note ? <Miss>{looked.note}</Miss> : null}
     </>
   ) : (
     <Content>
       <Loader />
     </Content>
   );
+};
+
+const useLookAround = (connection: Connection) => {
+  const [room, setRoom] = useState<RoomSight | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onLook = (payload: { room: RoomSight | null }) => {
+      if (!payload.room) {
+        setRoom(null);
+        setNote('You are not inside a building. Stand on a footprint.');
+        return;
+      }
+      setNote(null);
+      setRoom(payload.room);
+    };
+    connection.gameSocket.on(NogEvent.LOOK_AROUND_COMMIT, onLook);
+    return () => {
+      connection.gameSocket.off(NogEvent.LOOK_AROUND_COMMIT, onLook);
+    };
+  }, [connection]);
+
+  return {
+    room,
+    note,
+    clear: () => {
+      setRoom(null);
+      setNote(null);
+    }
+  };
 };
 
 const useInitWorldPage = (
@@ -83,6 +119,20 @@ const useResize = (
     };
   }, [handleResize]);
 };
+
+const Miss = styled.p`
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  top: 4rem;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 12px;
+  background: #14160f;
+  color: #d6d3a3;
+  border: 2px solid #8a8f55;
+  font-family: 'Courier New', ui-monospace, monospace;
+`;
 
 const Character = styled.img`
   position: fixed;

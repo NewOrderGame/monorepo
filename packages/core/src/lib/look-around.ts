@@ -18,6 +18,11 @@ export const handleLookAround =
         { characterId, coordinates },
         'Enter building failed. Location site socket missing.'
       );
+      socket.emit(NogEvent.LOOK_AROUND_COMMIT, {
+        characterId,
+        buildingId: null,
+        room: null
+      });
       return;
     }
 

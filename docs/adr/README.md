@@ -12,5 +12,6 @@ Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 | [0006](0006-power-grows-by-use.md) | accepted | Power grows by use |
 | [0007](0007-game-text-is-english.md) | accepted | Game text is English |
 | [0008](0008-fonline-2238-chat.md) | accepted | Speech chrome follows FOnline 2238 |
+| [0009](0009-hexes-inside-meters-outside.md) | accepted | Hexes inside, meters outside |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.

@@ -4,6 +4,7 @@ import {
   NogEvent,
   Utils,
   WayOverpassElement,
+  describeRoom,
   logger
 } from '@newordergame/common';
 import { Socket } from 'socket.io-client';
@@ -33,12 +34,18 @@ export const handleLookAround =
       if (wayBuilding) {
         const buildingId = wayBuilding.id;
         gameSocket.emit(NogEvent.LOOK_AROUND_COMMIT, {
-          characterId
+          characterId,
+          buildingId,
+          room: describeRoom(wayBuilding)
         });
         logger.info({ characterId, buildingId }, 'Looking at the building');
       } else {
+        gameSocket.emit(NogEvent.LOOK_AROUND_COMMIT, {
+          characterId,
+          buildingId: null,
+          room: null
+        });
         logger.info({ characterId, coordinates }, 'Looking around');
-        // go to llama
       }
     } catch (error) {
       logger.error({ error, coordinates, character });

@@ -1,0 +1,92 @@
+import * as React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { CellElement, RoomSight } from '@newordergame/common';
+import { fitRoomScale, RoomView } from './RoomView';
+
+const room: RoomSight = {
+  buildingId: 1,
+  width: 3,
+  height: 2,
+  door: { x: 1, y: 0 },
+  cells: [
+    { x: 0, y: 0, element: CellElement.WALL },
+    { x: 1, y: 0, element: CellElement.GATEWAY },
+    { x: 2, y: 0, element: CellElement.WALL },
+    { x: 1, y: 1, element: CellElement.FLOOR }
+  ]
+};
+
+describe('fitRoomScale', () => {
+  it('keeps a small room at full size', () => {
+    expect(fitRoomScale(80, 40, 1024, 768, 40)).toBe(1);
+  });
+
+  it('shrinks a room that does not fit the window', () => {
+    const scale = fitRoomScale(2000, 1500, 390, 700, 40);
+    const availW = 390 - 32 - 4 - 16;
+    const availH = 700 - 192 - 4 - 16 - 40;
+
+    expect(scale).toBeCloseTo(Math.min(availW / 2000, availH / 1500));
+    expect(scale).toBeLessThan(1);
+  });
+});
+
+describe('RoomView', () => {
+  it('shows the room and steps onto the floor', () => {
+    render(<RoomView room={room} onLeave={jest.fn()} />);
+
+    expect(screen.getByRole('heading', { name: 'Inside' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'floor 1 1' }));
+
+    expect(
+      screen.getByRole('button', { name: 'floor 1 1' }).firstChild
+    ).toBeTruthy();
+  });
+
+  it('does not step through a wall', () => {
+    render(<RoomView room={room} onLeave={jest.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'wall 0 0' }));
+
+    expect(
+      screen.getByRole('button', { name: 'gateway 1 0' }).firstChild
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'wall 0 0' }).firstChild
+    ).toBeNull();
+  });
+
+  it('shrinks a large room to the window', () => {
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      value: 390
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 700
+    });
+    const wide: RoomSight = {
+      buildingId: 2,
+      width: 80,
+      height: 60,
+      door: { x: 0, y: 0 },
+      cells: [
+        { x: 0, y: 0, element: CellElement.GATEWAY },
+        { x: 79, y: 59, element: CellElement.WALL }
+      ]
+    };
+
+    render(<RoomView room={wide} onLeave={jest.fn()} />);
+
+    const grid = screen.getByRole('button', { name: 'gateway 0 0' })
+      .parentElement as HTMLElement;
+    const scale = Number(grid.style.transform.slice('scale('.length, -1));
+    const naturalWidth = Number.parseFloat(grid.style.width);
+
+    expect(scale).toBeGreaterThan(0);
+    expect(scale).toBeLessThan(1);
+    expect(grid.parentElement).toHaveStyle({
+      width: `${Math.ceil(naturalWidth * scale)}px`
+    });
+  });
+});

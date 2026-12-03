@@ -10,6 +10,7 @@ Read `STATE.md`, then `AGENTS.md`, before changing the game.
 - Talk to the author in Ukrainian. Code, tests, commits, ADRs, plans, and player-facing game text are English.
 - One slice at a time. End with what changed, how to verify it, and a Conventional Commit message (`docs: subject`). Do not commit unless asked.
 - Accepted ADRs in `docs/adr/` are binding. Proposed ADRs and `docs/plans/` are not.
+- When the author accepts a choice, write an ADR in that same slice. Do not leave the choice only in the chat.
 - Update `STATE.md` when behavior or architecture changes.
 - Game rules are plain TypeScript with unit tests. Do not put hearing, hostility, or inventory math only inside React or Pixi.
 - Do not deploy, rewrite the stack, or add an LLM call unless the current slice and an accepted ADR allow it.

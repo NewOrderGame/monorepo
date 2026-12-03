@@ -4,8 +4,10 @@ import {
   IndoorHexMap,
   Utils,
   WayOverpassElement,
+  describeRoom,
   openFacadeDoor
 } from '..';
+import { HexMap } from './hex-map';
 
 // OSM way 160116255, a hotel on Rishelievska in Odesa.
 const hotel: WayOverpassElement = {
@@ -124,6 +126,49 @@ describe('a building footprint', () => {
     expect(interior.map[door!.x][door!.y].actionPermission).toBe(
       CellActionPermission.PASS
     );
+  });
+
+  it('describes the hotel as a room with one door', () => {
+    const room = describeRoom(hotel);
+
+    expect(room?.buildingId).toBe(160116255);
+    expect(
+      room?.cells.some((cell) => cell.element === CellElement.GATEWAY)
+    ).toBe(true);
+    expect(room?.cells.some((cell) => cell.element === CellElement.FLOOR)).toBe(
+      true
+    );
+    expect(room?.cells.some((cell) => cell.element === CellElement.VOID)).toBe(
+      false
+    );
+  });
+
+  it('walks in through the door and not through a wall', () => {
+    const outline = Utils.Overpass.convertWayToAxialHex(hotel);
+    const longest = Utils.Overpass.determineLongestWallIndex(hotel);
+    const interior = new IndoorHexMap('hotel', '160116255', 0, outline);
+    const doorAt = openFacadeDoor(interior, outline, longest);
+    const door = interior.map[doorAt!.x][doorAt!.y];
+
+    let floor = null;
+    for (let direction = 0; direction < 6; direction += 1) {
+      const next = HexMap.step(interior, door, direction);
+      if (next?.element === CellElement.FLOOR) {
+        floor = next;
+        break;
+      }
+    }
+
+    expect(floor).not.toBeNull();
+    const path = HexMap.findPath(interior, door, floor!);
+    expect(path[0]).toBe(door);
+    expect(path[path.length - 1]).toBe(floor);
+    expect(path.some((cell) => cell.element === CellElement.WALL)).toBe(false);
+
+    const wall = interior.map.flat().find((cell) => {
+      return cell.element === CellElement.WALL;
+    });
+    expect(HexMap.findPath(interior, door, wall!)).toEqual([]);
   });
 
   it('keeps the last edge of an open outline', () => {

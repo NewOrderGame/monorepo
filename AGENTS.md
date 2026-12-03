@@ -20,7 +20,7 @@ After a slice, tell the author:
 
 Do not create the commit unless the author asks. Do not push. Do not deploy.
 
-When a slice changes behavior or architecture, update `STATE.md` in the same slice. When a decision is accepted, add an ADR and point the plan at it. Leave rejected alternatives in the ADR so the history stays readable.
+When a slice changes behavior or architecture, update `STATE.md` in the same slice. When the author accepts a choice, add an ADR in that same slice and point the plan at it. A choice is which grid, which name, which key, which system owns a rule. Do not leave it only in the chat. Leave rejected alternatives in the ADR so the history stays readable.
 
 A proposed ADR is a recommendation. Only an accepted ADR is binding.
 

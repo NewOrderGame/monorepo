@@ -40,6 +40,19 @@ export const handleEncounterServiceConnection = (encounterSocket: Socket) => {
   logger.info('Encounter service connected');
   setEncounterSocket(encounterSocket);
 
+  encounterSocket.on(
+    NogEvent.LOOK_AROUND_COMMIT,
+    (payload: { characterId?: string }) => {
+      if (!payload?.characterId) {
+        return;
+      }
+      encounterSocket.nsp
+        .to(payload.characterId)
+        .emit(NogEvent.LOOK_AROUND_COMMIT, payload);
+      logger.info({ characterId: payload.characterId }, 'Look around');
+    }
+  );
+
   // encounterSocket.on(
   //   NogEvent.CREATE_ENCOUNTER_COMMIT,
   //   (coordinates: GeoCoordinates) => {

@@ -3,6 +3,8 @@
 - Status: proposed
 - Date: 2026-12-02
 
+The interior grid is hexes, accepted in [ADR 0009](../adr/0009-hexes-inside-meters-outside.md). This plan still holds how the room is drawn and what the first interior contains.
+
 ## Two views, one chrome
 
 The outdoor view stays Leaflet on real OSM tiles. The camera lock already matches a game viewport better than a free map.
