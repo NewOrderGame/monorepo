@@ -1,3 +1,6 @@
+// Cube coordinates, the six neighbors, and distance follow
+// https://www.redblobgames.com/grids/hexagons/
+// Axial y here is the negated cube y. See ADR 0009.
 import { abs, max, round } from 'mathjs';
 import { AxialHex, CubicHex, HexDirection } from './types';
 import { Hexagonal } from './hexagonal';

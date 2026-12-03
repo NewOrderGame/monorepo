@@ -9,7 +9,7 @@ The city is a real map. Characters walk it in meters, on OpenStreetMap tiles. A 
 
 Two grids were on the table.
 
-Hexes have six equal neighbors. A wall at an angle, a step around a corner, and a whisper of a couple of cells all use the same distance. The library restored from before commit `41535f2` already measures steps that way. The old location site drew that grid.
+Hexes have six equal neighbors. A wall at an angle, a step around a corner, and a whisper of a couple of cells all use the same distance. The library restored from before commit `41535f2` already measures steps that way, on the cube coordinates from Amit Patel's [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/). The old location site drew that grid.
 
 Squares are easier to draw and match the look of Fallout. On a square grid an orthogonal step is shorter than a diagonal one. A footprint from OSM rarely sits on the square axes, so walls become stairs or the distances lie.
 
@@ -19,6 +19,7 @@ The street does not need either grid. Sight, encounters, and shouts there are al
 
 - The city map stays in meters. It does not become a hex field or a square field.
 - A building interior is hexes. One cell is one meter. Six neighbors are the same length.
+- Cube coordinates, the six neighbors, and distance follow [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/). A cube is `x + y + z = 0`. Distance is the largest of the three absolute differences. Axial `y` in this code is the negated cube `y`, not the guide's axial `r`.
 - An encounter, when it becomes a scene you walk, is hexes under the same rule. It is not a building. [Plan 0009](../plans/0009-places-and-speech.md) keeps that distinction.
 - The screen may draw the cells. It does not decide which step is legal. That rule stays in TypeScript, as `AGENTS.md` already requires.
 - Squares are not the interior grid. A later ADR can supersede this if a slice shows that hexes cannot express a rule the game needs.

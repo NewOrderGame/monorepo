@@ -30,7 +30,7 @@ Entering a building did this:
 - `IndoorHexMap` built two bool layers from that outline: exterior walls along the edges, and the interior fill.
 - `LocationSitePage` drew the grid with Pixi. A click marked reachable cells and a path (`HexMap.findReachable`, `HexMap.findPath`).
 
-The hex library lived in `@newordergame/common`: `hexagon.ts`, `hex-map.ts`, `indoor-hex-map.ts`, plus about a thousand lines of tests. It was written in August 2023 (`4646636` and the commits around it).
+The hex library lived in `@newordergame/common`: `hexagon.ts`, `hex-map.ts`, `indoor-hex-map.ts`, plus about a thousand lines of tests. It was written in August 2023 (`4646636` and the commits around it). Its cube coordinates follow [Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/), as [ADR 0009](../adr/0009-hexes-inside-meters-outside.md) records.
 
 On 2024-12-01 commit `41535f2` (`WIP`) deleted that library, the Pixi page, and the indoor store. About 3200 lines left. The same day `6183526` removed `enter-building` and the npc package. What remained of encounter is look-around: find the footprint and log its id.
 
