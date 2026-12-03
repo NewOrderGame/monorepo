@@ -116,8 +116,12 @@ corepack yarn@1.22.22 workspace @newordergame/ui dev
 
 Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server middleware deprecations, outdated browserslist.
 
+## Known, left for later
+
+- A bot does not leave an encounter when the player does.
+- A bot can freeze on the map, and then no encounter starts with it.
+- Street speech still allows whisper and talk. [Plan 0009](docs/plans/0009-places-and-speech.md) says the world map is shout only.
+
 ## Next step
 
-Bots are back as `@newordergame/npc`. One Stranger spawns about 35 m from a player and walks into the existing 10 m encounter. God does not choose the spawn yet. Speech stays in the world tick, not its own service.
-
-Street speech still ignores building shells, and hearing skill is still 50. Do not deploy and do not add a model client.
+Read [plan 0009](docs/plans/0009-places-and-speech.md) and pick the first code slice from it. Likely: the world map accepts only a shout. Do not deploy and do not add a model client.

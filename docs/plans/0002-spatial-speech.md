@@ -2,11 +2,12 @@
 
 - Status: proposed
 - Date: 2026-12-02
-- Implemented by `packages/common/src/lib/speech.ts`. Not hooked to the tick.
+- Implemented by `packages/common/src/lib/speech.ts`. The live street check uses distance only.
+- Where each mode is allowed is revised in [plan 0009](0009-places-and-speech.md). On the world map only a shout is heard. Whisper and talk belong to an encounter or a building.
 
 ## Intent
 
-Three ways to speak, everywhere the character can stand:
+The first version let all three modes work everywhere:
 
 | Mode | Who hears it | Across a wall |
 | --- | --- | --- |

@@ -17,7 +17,8 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 8. **Message log.** The world screen echoes the speaker's own line. Other players do not hear it yet.
 9. **One interior.** A single OSM footprint becomes a hex room with a door. See [plan 0004](0004-interiors-and-rendering.md).
 10. **God.** Snapshot, envelope, journal, then one model call, then the priest page. [plan 0006](0006-god.md). Inventory laws are inside this step, before the call.
-11. **Demo hosting.** [plan 0005](0005-demo-hosting.md), only when there is something to show.
+11. **Places.** Follow [plan 0009](0009-places-and-speech.md). World map is shout only. An encounter is a meeting with street hexes. A building is a place with footprint hexes. Same local speech in both.
+12. **Demo hosting.** [plan 0005](0005-demo-hosting.md), only when there is something to show.
 
 ## Done when
 

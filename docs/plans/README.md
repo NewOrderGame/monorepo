@@ -11,3 +11,4 @@ Designs that are not accepted yet. The roadmap says the order. A plan becomes bi
 | [0005](0005-demo-hosting.md) | Cheap AWS demo |
 | [0006](0006-god.md) | God decides, priests observe |
 | [0007](0007-use-based-skills.md) | Attributes and skills rise by use |
+| [0009](0009-places-and-speech.md) | World, encounter, building, and where speech works |
