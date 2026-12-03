@@ -2,6 +2,7 @@ import {
   Character,
   GeoCoordinates,
   NogEvent,
+  OsmEntrance,
   STREET_LOOK_RADIUS_M,
   Utils,
   WayOverpassElement,
@@ -34,7 +35,16 @@ export const handleLookAround =
         );
 
       if (wayBuilding) {
-        const room = describeRoom(wayBuilding);
+        let entrances: OsmEntrance[] = [];
+        try {
+          entrances = await Utils.Overpass.getEntrancesNear(wayBuilding);
+        } catch (error) {
+          logger.error(
+            { error, buildingId: wayBuilding.id },
+            'Entrance lookup failed'
+          );
+        }
+        const room = describeRoom(wayBuilding, entrances);
         if (room) {
           const buildingId = wayBuilding.id;
           gameSocket.emit(NogEvent.LOOK_AROUND_COMMIT, {

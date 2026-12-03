@@ -1,4 +1,5 @@
-import { AxialHex, Hexagon, Indoor, WayOverpassElement } from '..';
+import { AxialHex, Hexagon, Indoor, OsmEntrance, WayOverpassElement } from '..';
+import { chooseEntrance, ENTRANCE_ON_WALL_M } from './entrance';
 import { CellActionPermission, CellElement } from './enums';
 import { BoolHexMapLayer, BoolHexMapLayers, HexMap } from './hex-map';
 import OverpassUtils from './utils/overpass-utils';
@@ -35,8 +36,8 @@ export class IndoorHexMap extends HexMap implements Indoor {
   }
 }
 
-// The longest wall is the street edge for now. One cell in its middle
-// is the door. A real street side can replace this later.
+// Fallback when OSM has no entrance on this footprint. The longest wall
+// stands in for the street, and one cell in its middle is the door.
 export const openFacadeDoor = (
   interior: IndoorHexMap,
   outline: AxialHex[],
@@ -62,6 +63,44 @@ export const openFacadeDoor = (
   return door;
 };
 
+const openEntranceDoor = (
+  interior: IndoorHexMap,
+  way: WayOverpassElement,
+  entrance: OsmEntrance
+): AxialHex | null => {
+  const projected = OverpassUtils.projectOnFacade(way, entrance);
+  if (!projected) {
+    return null;
+  }
+  let bestX = 0;
+  let bestY = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (let x = 0; x < interior.map.length; x += 1) {
+    const column = interior.map[x];
+    for (let y = 0; y < column.length; y += 1) {
+      if (column[y].element !== CellElement.WALL) {
+        continue;
+      }
+      const distance = Math.hypot(x - projected.x, y - projected.y);
+      if (distance < bestDistance) {
+        bestX = x;
+        bestY = y;
+        bestDistance = distance;
+      }
+    }
+  }
+  if (bestDistance > ENTRANCE_ON_WALL_M) {
+    return null;
+  }
+  const cell = interior.map[bestX]?.[bestY];
+  if (!cell) {
+    return null;
+  }
+  cell.element = CellElement.GATEWAY;
+  cell.actionPermission = CellActionPermission.PASS;
+  return { x: bestX, y: bestY };
+};
+
 export type RoomCell = {
   x: number;
   y: number;
@@ -76,17 +115,23 @@ export type RoomSight = {
   cells: RoomCell[];
 };
 
-export const describeRoom = (way: WayOverpassElement): RoomSight | null => {
+export const describeRoom = (
+  way: WayOverpassElement,
+  entrances: OsmEntrance[] = []
+): RoomSight | null => {
   const outline = OverpassUtils.convertWayToAxialHex(way);
   if (!outline.length) {
     return null;
   }
   const interior = new IndoorHexMap(String(way.id), String(way.id), 0, outline);
-  const door = openFacadeDoor(
-    interior,
-    outline,
-    OverpassUtils.determineLongestWallIndex(way)
-  );
+  const entrance = chooseEntrance(way, entrances);
+  const door =
+    (entrance && openEntranceDoor(interior, way, entrance)) ||
+    openFacadeDoor(
+      interior,
+      outline,
+      OverpassUtils.determineLongestWallIndex(way)
+    );
   const cells: RoomCell[] = [];
   interior.map.forEach((column, x) => {
     column.forEach((cell, y) => {

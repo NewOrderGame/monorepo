@@ -34,6 +34,9 @@ export * from './lib/outlook';
 // Street look
 export * from './lib/street-sight';
 
+// Doors
+export * from './lib/entrance';
+
 // Footprint hexes
 export * from './lib/hexagonal';
 export * from './lib/hexagonal-map';

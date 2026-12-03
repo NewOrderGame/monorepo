@@ -1,4 +1,9 @@
-import { AxialHex, GeoCoordinates, WayOverpassElement } from '../types';
+import {
+  AxialHex,
+  GeoCoordinates,
+  OsmEntrance,
+  WayOverpassElement
+} from '../types';
 import { getDistance, getGreatCircleBearing, isPointInPolygon } from 'geolib';
 import axios from 'axios';
 import { computeDestinationPoint } from 'geolib';
@@ -57,6 +62,47 @@ export default class OverpassUtils {
       x: add(node.x, abs(minX)),
       y: add(node.y, abs(minY))
     }));
+  }
+
+  // Same rotation as the outline: longest wall on x, then the same shift.
+  // The result is not rounded, so a door can land between vertices.
+  static projectOnFacade(
+    wayOverpassBuilding: WayOverpassElement,
+    point: { lat: number; lon: number }
+  ): { x: number; y: number } | null {
+    if (wayOverpassBuilding.geometry.length < 2) {
+      return null;
+    }
+    const longestWallNodeIndex =
+      this.determineLongestWallIndex(wayOverpassBuilding);
+    if (longestWallNodeIndex < 0) {
+      return null;
+    }
+    const origin = wayOverpassBuilding.geometry[longestWallNodeIndex];
+    const next = wayOverpassBuilding.geometry[longestWallNodeIndex + 1];
+    const bearing = getGreatCircleBearing(origin, next);
+    const place = (node: { lat: number; lon: number }) => {
+      const distance = getDistance(origin, node, 0.00001);
+      if (distance === 0) {
+        return { x: 0, y: 0 };
+      }
+      const bearingDelta = subtract(
+        getGreatCircleBearing(origin, node),
+        bearing
+      );
+      return {
+        x: Number(evaluate(`${distance} * cos(${bearingDelta} deg)`)),
+        y: Number(evaluate(`${distance} * sin(${bearingDelta} deg)`))
+      };
+    };
+    const rounded = wayOverpassBuilding.geometry.map((node) => {
+      const local = place(node);
+      return { x: Number(round(local.x)), y: Number(round(local.y)) };
+    });
+    const shiftX = Number(abs(min(...rounded.map((node) => node.x))));
+    const shiftY = Number(abs(min(...rounded.map((node) => node.y))));
+    const local = place(point);
+    return { x: local.x + shiftX, y: local.y + shiftY };
   }
 
   static determineLongestWallIndex(
@@ -129,5 +175,46 @@ out geom;`;
     )}`;
 
     return axios.get(uri).then((response) => response.data);
+  }
+
+  static getEntrancesNear(way: WayOverpassElement) {
+    const lats = way.geometry.map((point) => point.lat);
+    const lons = way.geometry.map((point) => point.lon);
+    if (!lats.length || !lons.length) {
+      return Promise.resolve([]);
+    }
+    const pad = 0.00008;
+    const south = Math.min(...lats) - pad;
+    const west = Math.min(...lons) - pad;
+    const north = Math.max(...lats) + pad;
+    const east = Math.max(...lons) + pad;
+    const query = `[out:json][timeout:12];
+node["entrance"](${south},${west},${north},${east});
+out;`;
+    const uri = `${OVERPASS_API_URL}${OVERPASS_API_INTERPRETER_PATH}?data=${encodeURIComponent(
+      query
+    )}`;
+
+    return axios.get(uri).then((response) => {
+      const elements = response.data?.elements ?? [];
+      return elements
+        .filter(
+          (element: { type?: string; tags?: { entrance?: string } }) =>
+            element.type === 'node' && element.tags?.entrance
+        )
+        .map(
+          (element: {
+            id: number;
+            lat: number;
+            lon: number;
+            tags: { entrance: string };
+          }): OsmEntrance => ({
+            id: element.id,
+            lat: element.lat,
+            lon: element.lon,
+            entrance: element.tags.entrance
+          })
+        );
+    });
   }
 }

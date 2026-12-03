@@ -85,6 +85,13 @@ export type CharacterInSight = {
 
 export type OverpassElement = { type: string; id: number };
 
+export type OsmEntrance = {
+  id?: number;
+  lat: number;
+  lon: number;
+  entrance: string;
+};
+
 export type WayOverpassElement = {
   bounds: number[];
   nodes: number[];
