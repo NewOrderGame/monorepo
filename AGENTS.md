@@ -6,7 +6,7 @@ How to work in this repository. Read `STATE.md` before changing behavior. Read t
 
 Talk to the author in Ukrainian.
 
-Write English in code, identifiers, tests, commit messages, ADRs, plans, and `STATE.md`. Player-facing prose is a separate choice: the game voice is Ukrainian, and that text belongs in content files when a slice adds it, not in identifiers.
+Write English in code, identifiers, tests, commit messages, ADRs, plans, `STATE.md`, and player-facing game text. See [ADR 0007](docs/adr/0007-game-text-is-english.md).
 
 ## Cadence
 

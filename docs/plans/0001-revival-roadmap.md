@@ -14,7 +14,7 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 5. **Use-based skills.** Done as `packages/common/src/lib/training.ts`. A check compares a skill to an opposition a law computed from the target. The player does not choose a difficulty. Not hooked to the tick yet.
 6. **Spatial speech.** Done as `packages/common/src/lib/speech.ts`. `hear()` returns `clear`, `muffled`, or `none`. Not hooked to the tick.
 7. **Outlook.** Friction and hostility are in `packages/common/src/lib/outlook.ts`. The character screen and `areEnemies` still use the tuple.
-8. **Message log.** Fallout-like log in the client, fed first by local echoes, then by speech events.
+8. **Message log.** The world screen echoes the speaker's own line. Other players do not hear it yet.
 9. **One interior.** A single OSM footprint becomes a hex room with a door. See [plan 0004](0004-interiors-and-rendering.md).
 10. **God.** Snapshot, envelope, journal, then one model call, then the priest page. [plan 0006](0006-god.md). Inventory laws are inside this step, before the call.
 11. **Demo hosting.** [plan 0005](0005-demo-hosting.md), only when there is something to show.

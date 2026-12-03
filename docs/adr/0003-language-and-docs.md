@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-02
+- Player-facing language superseded by [ADR 0007](0007-game-text-is-english.md). Chat with the author stays Ukrainian.
 
 ## Context
 

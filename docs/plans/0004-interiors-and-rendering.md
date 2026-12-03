@@ -57,4 +57,4 @@ Several rooms, stairs, and furniture you can use come after one room is honest.
 
 ## UI slice order
 
-The message log can land before Pixi. It is the place shout, talk, and God's prose will appear. A log under the Leaflet map already starts to feel like the target UI, and it does not wait on interior generation.
+The message log is on the world screen as a local echo: whisper, talk, or shout, shown only to the speaker. It does not call `hear()` and it does not send the line. Other ears come after this.

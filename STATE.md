@@ -118,6 +118,6 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 
 ## Next step
 
-A message log on the world screen, from [plan 0004](docs/plans/0004-interiors-and-rendering.md). Local echoes first. Speech events after the log exists. That is the first slice you can click.
+Send a spoken line to other clients and let `hear()` decide who receives it. The world screen already echoes the speaker's own line and does not transmit it.
 
-Outlook friction lives in `packages/common/src/lib/outlook.ts` and does not yet replace the tuple or `areEnemies`. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy and do not add a model client in the log slice.
+Outlook friction does not yet replace the tuple or `areEnemies`. Open numbers still waiting: speech bases, outlook poles, skill caps. Do not deploy and do not add a model client in the speech-event slice.

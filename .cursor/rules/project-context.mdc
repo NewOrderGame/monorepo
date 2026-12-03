@@ -7,7 +7,7 @@ alwaysApply: true
 
 Read `STATE.md`, then `AGENTS.md`, before changing the game.
 
-- Talk to the author in Ukrainian. Code, tests, commits, ADRs, and plans are English.
+- Talk to the author in Ukrainian. Code, tests, commits, ADRs, plans, and player-facing game text are English.
 - One slice at a time. End with what changed, how to verify it, and a Conventional Commit message (`docs: subject`). Do not commit unless asked.
 - Accepted ADRs in `docs/adr/` are binding. Proposed ADRs and `docs/plans/` are not.
 - Update `STATE.md` when behavior or architecture changes.

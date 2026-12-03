@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import { FogOfWar } from '../components/FogOfWar';
 import { Loader } from '../components/Loader';
 import { Content } from '../components/Content';
+import { MessageLog } from '../components/MessageLog';
 import { World } from '../components/World';
 import { Connection, useConnection } from '../lib/connection';
 import { GeoCoordinates, NogEvent } from '@newordergame/common';
@@ -26,6 +27,7 @@ export const WorldPage = () => {
       <World firstCoordinates={firstCoordinates} />
       <Character src="/character.png" />
       <FogOfWar width={windowWidth} height={windowHeight} />
+      <MessageLog />
     </>
   ) : (
     <Content>

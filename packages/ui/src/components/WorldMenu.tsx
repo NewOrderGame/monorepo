@@ -21,7 +21,7 @@ const useInitWorldMenu = (connection: Connection, map: LeafletMap) => {
       'Look around',
       handleLookAroundButtonClick
     ))({
-      position: 'bottomleft'
+      position: 'topleft'
     });
     lookAroundButton.addTo(map);
 
