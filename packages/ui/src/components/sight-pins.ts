@@ -39,6 +39,17 @@ export const syncSightPins = <T, P extends WalkPin>(
   return kept;
 };
 
+// The map is destroyed when a meeting opens. Pins from that map must be
+// forgotten, or the same person comes back as a marker that is no longer drawn.
+export const forgetSightPins = <T, P extends WalkPin>(
+  current: (T & { pin: P })[]
+) => {
+  current.forEach((known) => {
+    known.pin.remove();
+  });
+  return [] as (T & { pin: P })[];
+};
+
 // The press itself chooses the pin's coordinates. A later click from that
 // same press must not ask for a second walk.
 export const bindPinWalk = (

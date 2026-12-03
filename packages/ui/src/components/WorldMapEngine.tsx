@@ -19,7 +19,7 @@ import {
 } from '@newordergame/common';
 import logger from '../lib/utils/logger';
 import { speechHoldMs } from '../lib/speech-hold';
-import { bindPinWalk, syncSightPins } from './sight-pins';
+import { bindPinWalk, forgetSightPins, syncSightPins } from './sight-pins';
 
 export const WorldMapEngine = () => {
   const map = useMap();
@@ -65,6 +65,8 @@ const useAddConnectionSocketsEventListeners = (
       connection.gameSocket.off(NogEvent.ENCOUNTERS_IN_SIGHT);
       connection.gameSocket.off(NogEvent.SPEECH, onSpeech);
       clearBuildingShouts();
+      charactersInSight = forgetSightPins(charactersInSight);
+      encountersInSight = forgetSightPins(encountersInSight);
     };
   }, [connection, map]);
 };

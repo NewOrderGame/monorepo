@@ -1,5 +1,10 @@
 import { GeoCoordinates } from '@newordergame/common';
-import { bindPinWalk, syncSightPins, WalkPin } from './sight-pins';
+import {
+  bindPinWalk,
+  forgetSightPins,
+  syncSightPins,
+  WalkPin
+} from './sight-pins';
 
 type Person = { id: string; coordinates: GeoCoordinates };
 
@@ -65,6 +70,26 @@ describe('a pin stays under the cursor', () => {
     expect(gone.removed).toBe(true);
     expect(next.map((person) => person.id)).toEqual(['arrived']);
     expect(next[0].pin).toBe(arrived);
+  });
+
+  it('draws a person again after the map goes away', () => {
+    const stale = pin({ lat: 1, lng: 2 });
+    const current = [
+      { id: 'raptorok', coordinates: { lat: 1, lng: 2 }, pin: stale }
+    ];
+    const fresh = pin({ lat: 1, lng: 2 });
+
+    const forgotten = forgetSightPins(current);
+    const next = syncSightPins(
+      forgotten,
+      [{ id: 'raptorok', coordinates: { lat: 1, lng: 2 } }],
+      (person) => person.id,
+      (person) => person.coordinates,
+      () => fresh
+    );
+
+    expect(stale.removed).toBe(true);
+    expect(next[0].pin).toBe(fresh);
   });
 });
 
