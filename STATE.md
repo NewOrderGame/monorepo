@@ -15,7 +15,7 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 ## What works in code
 
 - **Identity.** Cognito user pool, email sign-in, required `nickname`. Region in the old docs: `eu-central-1`. CDK: `infrastructure/auth`.
-- **Client.** React 18 app in `packages/ui`. Routes: `/`, `/character`, `/world`, `/encounter`. Outdoor view is Leaflet with pan and zoom locked. Tiles come from a Mapbox style.
+- **Client.** React 18 app in `packages/ui`. Routes: `/`, `/character`, `/world`, `/encounter`. Outdoor view is Leaflet with pan and zoom locked. Tiles come from a Mapbox style. A click on the map walks to that point. A click on another person or on a meeting walks to that marker's coordinates.
 - **Realtime.** Socket.IO namespace `/game` on `@newordergame/core`. Browser clients and the encounter process both connect there.
 - **World tick.** 4 ticks per second. Each tick checks who can see whom, resolves encounters, moves characters, and pushes sight updates. Sight and encounters are in meters.
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.

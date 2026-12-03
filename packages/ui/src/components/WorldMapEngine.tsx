@@ -25,11 +25,7 @@ export const WorldMapEngine = () => {
 
   useMapEvents({
     click(event: LeafletMouseEvent) {
-      logger.info({ coordinates: event.latlng }, 'Request movement');
-      connection.gameSocket.emit(
-        NogEvent.MOVE_CHARACTER_AT_WORLD,
-        event.latlng
-      );
+      requestMove(connection, event.latlng);
     }
   });
 
@@ -50,12 +46,12 @@ const useAddConnectionSocketsEventListeners = (
 
     connection.gameSocket.on(
       NogEvent.ENCOUNTERS_IN_SIGHT,
-      handleEncountersInSight(map)
+      handleEncountersInSight(connection, map)
     );
 
     connection.gameSocket.on(
       NogEvent.CHARACTERS_IN_SIGHT,
-      handleCharactersInSight(map)
+      handleCharactersInSight(connection, map)
     );
 
     connection.gameSocket.on(NogEvent.SPEECH, handleSpeech);
@@ -66,12 +62,17 @@ const useAddConnectionSocketsEventListeners = (
       connection.gameSocket.off(NogEvent.ENCOUNTERS_IN_SIGHT);
       connection.gameSocket.off(NogEvent.SPEECH, handleSpeech);
     };
-  }, [connection.gameSocket, map]);
+  }, [connection, map]);
 };
 
 let charactersInSight: (CharacterInSight & { marker: Marker })[] = [];
+const requestMove = (connection: Connection, coordinates: GeoCoordinates) => {
+  logger.info({ coordinates }, 'Request movement');
+  connection.gameSocket.emit(NogEvent.MOVE_CHARACTER_AT_WORLD, coordinates);
+};
+
 const handleCharactersInSight =
-  (map: LeafletMap) =>
+  (connection: Connection, map: LeafletMap) =>
   (event: { characterId: string; charactersInSight: CharacterInSight[] }) => {
     charactersInSight.forEach((character) => {
       character.marker.remove();
@@ -79,8 +80,12 @@ const handleCharactersInSight =
     charactersInSight = [];
     event.charactersInSight.forEach((character) => {
       const pin = marker(character.coordinates, {
-        icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon
+        icon: character.isEnemy ? enemyCharacterIcon : otherCharacterIcon,
+        bubblingMouseEvents: false
       }).addTo(map);
+      pin.on('click', () => {
+        requestMove(connection, character.coordinates);
+      });
       charactersInSight.push({
         ...character,
         marker: pin
@@ -137,15 +142,20 @@ const showLine = (pin: Marker, characterId: string) => {
 
 let encountersInSight: (EncounterInSight & { marker: Marker })[] = [];
 const handleEncountersInSight =
-  (map: LeafletMap) => (encounters: EncounterInSight[]) => {
+  (connection: Connection, map: LeafletMap) =>
+  (encounters: EncounterInSight[]) => {
     encountersInSight.forEach((character) => {
       character.marker.remove();
     });
     encountersInSight = [];
     encounters.forEach((encounter) => {
       const pin = marker(encounter.coordinates, {
-        icon: encounterIcon
+        icon: encounterIcon,
+        bubblingMouseEvents: false
       }).addTo(map);
+      pin.on('click', () => {
+        requestMove(connection, encounter.coordinates);
+      });
       encountersInSight.push({
         ...encounter,
         marker: pin
