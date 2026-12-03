@@ -30,3 +30,11 @@ export * from './lib/speech';
 
 // Outlook
 export * from './lib/outlook';
+
+// Footprint hexes
+export * from './lib/hexagonal';
+export * from './lib/hexagonal-map';
+export * from './lib/hexagon';
+export * from './lib/indoor';
+export * from './lib/indoor-hex-map';
+export * from './lib/cell';

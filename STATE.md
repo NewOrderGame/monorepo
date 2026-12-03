@@ -20,8 +20,8 @@ Default spawn is Odesa: latitude 46.4853, longitude 30.7406 (`DEFAULT_COORDINATE
 - **World tick.** 4 ticks per second. Each tick checks who can see whom, resolves encounters, moves characters, and pushes sight updates. Sight and encounters are in meters.
 - **Character.** Created after Cognito login. Stored in memory. Stats today: `speed` (set to 30 m/s at creation), `sightRange` (set to 100 m), and `outlook`, a 3-number tuple.
 - **Outlook axes in the current UI.** `0` Good/Bad, `1` New/Old, `2` Order/Chaos. The form submits integers. The Yup schema allows -100..100; the form inputs are -10..10. Hostility is "any axis has opposite signs". Zero does not count as opposite. See `areEnemies` in `packages/core/src/lib/character.ts`.
-- **Buildings.** The encounter process calls a private Overpass endpoint, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. It does not generate an interior. The enter-building handlers in that package are commented out. The miss path has a comment `go to llama`.
-- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. Nothing simulates a grid yet.
+- **Buildings.** The encounter process calls Overpass, finds building ways in a box around the character, and tests whether the character stands inside a footprint. On a hit it emits `look-around-commit` and logs the building id. `convertWayToAxialHex` and `IndoorHexMap` can turn that outline into wall and floor cells. Nothing walks those cells yet. The enter-building handlers are commented out.
+- **Interior vocabulary.** `CellElement` and `CellActionPermission` exist in `@newordergame/common`. The hex grid is back as a library. The screen that draws it is not.
 - **Encounter distance.** 10 m. Cooldown 5 s.
 
 ## How the repo is laid out
@@ -121,8 +121,8 @@ Warnings seen and left alone: AWS SDK v2 maintenance notice, webpack-dev-server 
 - A meeting starts only when both people are within 10 m and 5 s past their last meeting. If a link is written and the person is still on the map, farther than 10 m from that spot, the link drops so the next meeting can start.
 - One bot at a time appears at the middle of a building wall inside the player's sight, walks to another wall within its own sight, and disappears. God still chooses later when a bot appears, where, and who they are.
 - Street speech is shout only. A shout reaches people who can see the speaker.
-- Inside an encounter, whisper, talk, and shout reach everyone in that meeting, including someone who walks in after it opened. The meeting keeps those lines until the last person leaves, and opening the encounter page again shows them. A shout also reaches people on the street who can see the meeting. There are no hexes yet, so whisper is not measured in cells. The log lives in the core process: a server restart clears it.
+- Inside an encounter, whisper, talk, and shout reach everyone in that meeting, including someone who walks in after it opened. The meeting keeps those lines until the last person leaves, and opening the encounter page again shows them. A shout also reaches people on the street who can see the meeting. Whisper is not measured in cells yet. The log lives in the core process: a server restart clears it.
 
 ## Next step
 
-Hexes for an encounter, from [plan 0009](docs/plans/0009-places-and-speech.md), so a whisper only carries a couple of cells. Do not deploy and do not add a model client.
+A door on one footprint, then walk the hexes that `IndoorHexMap` already builds. Do not deploy and do not add a model client.

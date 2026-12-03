@@ -83,3 +83,57 @@ export enum CellElement {
   'PIT' = 'pit',
   'HOLE' = 'hole'
 }
+
+export enum HexDirectionNumeric {
+  'N0',
+  'N1',
+  'N2',
+  'N3',
+  'N4',
+  'N5'
+}
+
+export enum HexDirectionAngle {
+  'A0',
+  'A60',
+  'A120',
+  'A180',
+  'A240',
+  'A300'
+}
+
+export enum HexDirectionClock {
+  'C12',
+  'C2',
+  'C4',
+  'C6',
+  'C8',
+  'C10'
+}
+
+export enum HexDirectionDescriptive {
+  'TOP',
+  'TOP_RIGHT',
+  'BOTTOM_RIGHT',
+  'BOTTOM',
+  'BOTTOM_LEFT',
+  'TOP_LEFT'
+}
+
+export enum HexDirectionPov {
+  'FRONT',
+  'FRONT_RIGHT',
+  'BACK_RIGHT',
+  'BACK',
+  'BACK_LEFT',
+  'FRONT_LEFT'
+}
+
+export enum HexDirectionCardinal {
+  'N',
+  'NE',
+  'SE',
+  'S',
+  'SW',
+  'NW'
+}

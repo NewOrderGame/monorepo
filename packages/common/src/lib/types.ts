@@ -1,4 +1,12 @@
-import { NogPage } from './enums';
+import {
+  HexDirectionAngle,
+  HexDirectionCardinal,
+  HexDirectionClock,
+  HexDirectionDescriptive,
+  HexDirectionNumeric,
+  HexDirectionPov,
+  NogPage
+} from './enums';
 
 export type GeoCoordinates = { lat: number; lng: number };
 
@@ -82,3 +90,22 @@ export type WayOverpassElement = {
   nodes: number[];
   geometry: { lat: number; lon: number }[];
 } & OverpassElement;
+
+export type AxialHex = {
+  x: number;
+  y: number;
+};
+
+export type CubicHex = {
+  x: number;
+  y: number;
+  z: number;
+};
+
+export type HexDirection =
+  | HexDirectionNumeric
+  | HexDirectionAngle
+  | HexDirectionClock
+  | HexDirectionDescriptive
+  | HexDirectionPov
+  | HexDirectionCardinal;
