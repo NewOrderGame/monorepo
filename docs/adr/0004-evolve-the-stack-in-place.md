@@ -16,7 +16,7 @@ If accepted:
 - Keep TypeScript, Yarn workspaces, React for UI chrome, Socket.IO, and Leaflet for the outdoor map.
 - Keep game rules in framework-free TypeScript modules.
 - Replace a toolchain only in a slice whose purpose is that replacement, after the legacy game boots.
-- Preferred later replacements, each its own slice: Node 22 LTS, Vite instead of CRA, Playwright instead of Cypress, root scripts that call workspaces directly so Lerna can go.
+- Preferred later replacements, each its own slice: Node 22 LTS, Vite instead of CRA, Playwright instead of Cypress, root scripts that call workspaces directly so Lerna can go. Playwright replacing Cypress is accepted in [ADR 0020](0020-playwright-is-the-only-browser-runner.md). The rest of this list is still open.
 - Do not adopt Phaser, RPG Maker, or a tileset game engine as the simulation. Pixi is a renderer candidate for interiors only.
 - Do not merge the encounter process back into core until a slice is explicitly about that process boundary.
 - Extend the stack only when a slice has a job the current tools cannot do. The expected additions, and the slice that earns them:

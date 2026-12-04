@@ -23,5 +23,6 @@ Numbered, append-only. Status is `accepted`, `proposed`, or `superseded`.
 | [0017](0017-walk-to-the-door.md)             | accepted | Walk to the door, then enter                   |
 | [0018](0018-a-meeting-is-a-collision.md)     | accepted | A meeting is a collision                       |
 | [0019](0019-the-demo-runs-on-citadel.md)     | accepted | The demo runs on Citadel                       |
+| [0020](0020-playwright-is-the-only-browser-runner.md) | accepted | Playwright is the only browser runner |
 
 A `proposed` record is a recommendation waiting for the author. It does not authorize a rewrite.

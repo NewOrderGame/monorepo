@@ -2,7 +2,7 @@
 
 Living snapshot of New Order Game. Update this file when a slice changes behavior, architecture, or the next step. Decisions live in `docs/adr/`. Open design lives in `docs/plans/`.
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-04.
 
 ## What the game is
 
@@ -49,10 +49,9 @@ World state is process memory (`InMemoryCharacterStore` and the sibling stores).
 
 - Jest around world ticks, encounter flow, stats reader, and `cleanNegativeZero`.
 - One React connection test in the UI package.
-- Cypress 9, two-user specs under `packages/ui/cypress`.
 - CDK tests in the AWS packages.
 
-Playwright covers the signed-out shell: a sign-in smoke, account creation, an empty submit, and deep links back to that shell. Cypress still walks two signed-in users. Retire Cypress only after those signed-in flows exist in Playwright.
+Playwright is the only browser runner. It covers the signed-out shell: a sign-in smoke, account creation, an empty submit, and deep links back to that shell. It does not sign in. [ADR 0020](docs/adr/0020-playwright-is-the-only-browser-runner.md).
 
 ## Known sharp edges
 
@@ -89,7 +88,7 @@ What started:
 - The encounter process connects to the `/game` namespace. Core logs `Encounter service connected`.
 - The client compiles and serves http://localhost:3000. A clean browser sees the Amplify sign-in form over the cover image. The title is "New Order Game".
 - The live Cognito pool is wired through the gitignored UI env. Core reads `AWS_PROFILE=devlysh` from its gitignored env. A signed-in character was redirected to the world page, and core logged movement.
-- Playwright: `packages/ui/e2e/sign-in.spec.ts` and `packages/ui/e2e/shell.spec.ts`. Cypress stays. Run `corepack yarn@1.22.22 workspace @newordergame/ui e2e` while the client is up. The first time on a machine, run `e2e:install`.
+- Playwright: `packages/ui/e2e/sign-in.spec.ts` and `packages/ui/e2e/shell.spec.ts`. Run `corepack yarn@1.22.22 workspace @newordergame/ui e2e` while the client is up. The first time on a machine, run `e2e:install`.
 
 What did not start:
 

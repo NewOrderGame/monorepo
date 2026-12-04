@@ -10,7 +10,7 @@ Each item is one or more slices. Do not skip ahead to hosting or to God.
 1. **Docs baseline.** `STATE.md`, `AGENTS.md`, ADRs, plans. Includes the decisions that God decides and that power grows by use.
 2. **Author pass.** Confirm speech bases, outlook poles, and the skill caps in [plan 0007](0007-use-based-skills.md). Edit the plan files so the next session sees the numbers.
 3. **Boot the legacy game locally.** Done 2026-12-03. Result is in `STATE.md` under "Local boot". Core, encounter, and the sign-in screen start on Node 22. With the live Cognito pool, a character reaches the world and can move.
-4. **Playwright smoke.** Done 2026-12-03. `packages/ui/e2e/sign-in.spec.ts` checks the Amplify sign-in shell. Cypress stays.
+4. **Playwright smoke.** Done 2026-12-03. `packages/ui/e2e/sign-in.spec.ts` and `shell.spec.ts` check the signed-out shell. Cypress is gone. [ADR 0020](../adr/0020-playwright-is-the-only-browser-runner.md). Signed-in browser coverage is still later.
 5. **Use-based skills.** Done as `packages/common/src/lib/training.ts`. A check compares a skill to an opposition a law computed from the target. The player does not choose a difficulty. Not hooked to the tick yet.
 6. **Spatial speech.** Done as `packages/common/src/lib/speech.ts`. `hear()` returns `clear`, `muffled`, or `none`. Not hooked to the tick.
 7. **Outlook.** Friction and hostility are in `packages/common/src/lib/outlook.ts`. The character screen and `areEnemies` still use the tuple.

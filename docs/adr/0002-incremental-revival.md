@@ -17,7 +17,7 @@ The author wants to check every slice, then commit it with a message the agent s
 - Commit messages follow Conventional Commits, which this repo already checks with commitlint. A suggestion is `type: subject`, optional scope, imperative subject, no trailing period. Example: `docs: record the revival baseline`.
 - `STATE.md` is updated in the same slice when behavior or architecture changes.
 - Open design goes to `docs/plans/`. Accepted decisions go to `docs/adr/` and stay there when superseded, with a pointer to the newer record.
-- Playwright is the intended end-to-end runner. It arrives in its own slice. Existing Jest and Cypress tests stay until a later ADR retires them.
+- Playwright is the intended end-to-end runner. It arrives in its own slice. Existing Jest and Cypress tests stay until a later ADR retires them. Cypress is retired by [ADR 0020](0020-playwright-is-the-only-browser-runner.md). Jest stays.
 
 ## Consequences
 

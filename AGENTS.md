@@ -38,9 +38,9 @@ Add or update Jest tests for rule changes.
 
 When play finds a bug, add a regression test that fails if that bug comes back. Name the test after the failure the player saw.
 
-When a slice changes a screen, add a Playwright test for that flow once Playwright exists. Until then, say what you could not click through.
+When a slice changes a screen, add a Playwright test for that flow. The suite does not sign in yet. Say what you could not click through.
 
-Keep the existing Jest and Cypress suites running. Remove Cypress only after Playwright covers the same flows and an ADR says so.
+Jest covers game rules. Playwright is the only browser runner. [ADR 0020](docs/adr/0020-playwright-is-the-only-browser-runner.md).
 
 ## Code
 
