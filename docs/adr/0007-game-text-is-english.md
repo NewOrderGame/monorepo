@@ -11,7 +11,7 @@ ADR 0003 said the author talks in Ukrainian and the game speaks Ukrainian. The a
 
 - Conversation with the author is Ukrainian.
 - Code, tests, commit messages, ADRs, plans, and `STATE.md` are English.
-- Player-facing text is English: labels, the message log, lines above a character, item names, and God's prose.
+- Player-facing text is English: labels, the message log, lines above a character, and item names. Narration paragraphs are Ukrainian, second person, present. [ADR 0021](0021-the-narrator-phrases.md).
 
 ## Consequences
 

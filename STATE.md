@@ -67,7 +67,7 @@ Playwright is the only browser runner. It covers the signed-out shell: a sign-in
 
 Accepted direction lives in the ADRs. Numbers and library choices stay in `docs/plans/` until that plan is accepted.
 
-- God decides the next moment inside an envelope of legal outcomes. Admins watch those decisions as priests. They do not play God's turn. [ADR 0005](docs/adr/0005-god-decides.md).
+- Laws decide the next moment inside an envelope of legal outcomes. A narrator phrases that moment in Ukrainian, second person, present tense, and does not change the world. No model is called yet. Admins watch the journal as priests. [ADR 0005](docs/adr/0005-god-decides.md). [ADR 0021](docs/adr/0021-the-narrator-phrases.md).
 - Attributes and skills rise because you used them. Spending points is not the model. Outlook stays a separate, chosen stance. [ADR 0006](docs/adr/0006-power-grows-by-use.md).
 - Hearing, sight, and similar checks will read those trained values. The base whisper, talk, and shout distances are for skill 50.
 - Outlook keeps its name. The open question is the axes and the hostility rule, not a new type.
@@ -129,4 +129,4 @@ The playable build is `https://nog.casa.devly.sh`, a Docker Compose project on C
 
 ## Next step
 
-God phrasing the street reading waits on the God slice. Do not add a model client.
+The narrator contract is in `@newordergame/common` (`narrator.ts`). Street look still shows the OSM list. Do not add a model client until an ADR names the vendor and where the key lives. [ADR 0021](docs/adr/0021-the-narrator-phrases.md).

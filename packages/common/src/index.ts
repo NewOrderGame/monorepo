@@ -34,6 +34,9 @@ export * from './lib/outlook';
 // Street look
 export * from './lib/street-sight';
 
+// Narrator
+export * from './lib/narrator';
+
 // Doors
 export * from './lib/entrance';
 

@@ -17,6 +17,7 @@ The game also has laws that must stay testable: walls, distance, ammo, and skill
 - Players receive the decision as the world: Ukrainian prose, and the state change the decision required.
 - Priests are admins, not a player class. They do not steer the story in the normal loop. They can read the journal: the snapshot that went in, the envelope, and the choice that came out. Cognito already has an `isAdmin` attribute. The tools that use it arrive with the God slice, in [plan 0006](../plans/0006-god.md).
 - No model call is added before that plan's prerequisites exist: laws for the action, a snapshot, and a journal a priest can read.
+- The narrator phrases the moment after the ruling. It does not choose the outcome. [ADR 0021](0021-the-narrator-phrases.md).
 
 ## Consequences
 
